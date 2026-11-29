@@ -4,26 +4,24 @@ function h(mixed $v): string { return htmlspecialchars((string)$v,ENT_QUOTES|ENT
 function redirect(string $to): never { header('Location: '.$to); exit; }
 function url(string $path=''): string {
  global $config,$tenant,$pdo;
- $cfg=(string)($config['app']['base_url']??'');
- $parts=parse_url($cfg) ?: [];
+ $parts=parse_url((string)($config['app']['base_url']??'')) ?: [];
  $requestHost=strtolower(preg_replace('/:\\d+$/','',(string)($_SERVER['HTTP_HOST']??''))??'');
- $requestScheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':((strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO']??''))==='https')?'https':'http');
  $configuredHost=strtolower((string)($parts['host']??''));
  $configuredPath=rtrim((string)($parts['path']??''),'/');
- // On shared hosting the configured development URL may be stale. Prefer the actual
- // host serving this request; retain a configured subdirectory only when hosts match.
- $host=$requestHost!==''?$requestHost:($configuredHost?:'localhost');
- $prefix=($configuredHost!==''&&$configuredHost===$host)?$configuredPath:'';
- $scheme=$requestScheme;
+ // The application is served through index.php. Use same-origin, root-relative
+ // URLs so shared-hosting HTTPS/proxy detection cannot send links or CSS to HTTP
+ // or to a stale development hostname.
+ $prefix=($configuredHost!==''&&$configuredHost===$requestHost)?$configuredPath:'';
+ $pathPart=$prefix.'/'.ltrim($path,'/');
+ if(!$tenant) return $pathPart;
  $platform=strtolower((string)($config['app']['platform_domain']??''));
- $root=($platform!==''&&($host===$platform||$host==='www.'.$platform))||in_array($host,['localhost','127.0.0.1','::1'],true);
- $subdomain=($platform!==''&&str_ends_with($host,'.'.$platform));
- if(!$tenant) return $scheme.'://'.$host.$prefix.'/'.ltrim($path,'/');
- $custom=$root||$subdomain?true:(db_one($pdo,'SELECT id FROM school_domains WHERE school_id=? AND domain=? AND verified_at IS NOT NULL',[(int)$tenant['id'],$host])!==null);
- if(!$custom){$host=$configuredHost?:$host;$scheme=(string)($parts['scheme']??$scheme);$prefix=$configuredPath;}
- $base=$scheme.'://'.$host.$prefix.'/'.ltrim($path,'/');
- if($root||!$custom){$base.=str_contains($base,'?')?'&':'?';$base.='school='.rawurlencode($tenant['slug']);}
- return $base;
+ $root=($platform!==''&&($requestHost===$platform||$requestHost==='www.'.$platform))||in_array($requestHost,['localhost','127.0.0.1','::1'],true);
+ $subdomain=($platform!==''&&str_ends_with($requestHost,'.'.$platform));
+ $custom=$root||$subdomain?true:(db_one($pdo,'SELECT id FROM school_domains WHERE school_id=? AND domain=? AND verified_at IS NOT NULL',[(int)$tenant['id'],$requestHost])!==null);
+ if($custom) return $pathPart;
+ // A tenant reached through the platform's shared domain needs its school slug.
+ $base=$configuredHost!==''?$configuredPath.'/'.ltrim($path,'/'):$pathPart;
+ return $base.(str_contains($base,'?')?'&':'?').'school='.rawurlencode($tenant['slug']);
 }
 function csrf_token(): string { if(empty($_SESSION['_csrf'])) $_SESSION['_csrf']=bin2hex(random_bytes(32)); return $_SESSION['_csrf']; }
 function csrf_field(): string { return '<input type="hidden" name="_csrf" value="'.h(csrf_token()).'">'; }
