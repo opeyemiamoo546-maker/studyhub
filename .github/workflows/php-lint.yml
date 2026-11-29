@@ -1,4 +1,4 @@
-name: PHP syntax checks
+name: PHP and database checks
 on:
   push:
     branches: [main, schoolpilot-remaining-modules]
@@ -12,9 +12,38 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: pdo_mysql
       - name: Lint every PHP file
         run: |
           find . -type f -name '*.php' -not -path './vendor/*' -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file"
             php -l "$file"
           done
+  database-smoke:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: schoolpilot_test
+          MYSQL_DATABASE: schoolpilot_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pschoolpilot_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql
+      - name: Validate fresh schema and repeatable upgrade
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME: schoolpilot_ci
+          DB_USER: root
+          DB_PASS: schoolpilot_test
+        run: php tests/schema-smoke.php
