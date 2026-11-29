@@ -27,8 +27,8 @@ function security_consume_token(PDO $pdo,string $raw,string $purpose): ?array {
  if(!preg_match('/^[a-f0-9]{64}$/',$raw))return null;
  $row=db_one($pdo,'SELECT * FROM user_security_tokens WHERE token_hash=? AND purpose=? AND used_at IS NULL AND expires_at>NOW() LIMIT 1',[hash('sha256',$raw),$purpose]);
  if(!$row)return null;
- $pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL')->execute([$row['id']]);
- return $row;
+ $consume=$pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL AND expires_at>NOW()');$consume->execute([$row['id']]);
+ if($consume->rowCount()!==1)return null;return $row;
 }
 function security_mail_link(array $config,string $path,string $token): string {
  $base=rtrim((string)($config['app']['base_url']??''),'/');
@@ -45,5 +45,5 @@ function security_consume_code(PDO $pdo,int $userId,string $code,string $purpose
  if(!preg_match('/^\\d{6}$/',$code))return false;
  $row=db_one($pdo,'SELECT id FROM user_security_tokens WHERE user_id=? AND purpose=? AND token_hash=? AND used_at IS NULL AND expires_at>NOW() ORDER BY id DESC LIMIT 1',[$userId,$purpose,hash('sha256',$code)]);
  if(!$row)return false;
- $pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL')->execute([$row['id']]);return true;
+ $consume=$pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL AND expires_at>NOW()');$consume->execute([$row['id']]);return $consume->rowCount()===1;
 }
