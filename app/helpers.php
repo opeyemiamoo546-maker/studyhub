@@ -3,15 +3,19 @@ declare(strict_types=1);
 function h(mixed $v): string { return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function redirect(string $to): never { header('Location: '.$to); exit; }
 function url(string $path=''): string {
- global $config,$tenant;
+ global $config,$tenant,$pdo;
  $cfg=$config['app']['base_url']??'';
  if(!$tenant)return rtrim($cfg,'/').'/'.ltrim($path,'/');
- $parts=parse_url($cfg);$host=strtolower(preg_replace('/:\\d+$/','',$_SERVER['HTTP_HOST']??($parts['host']??''))??'');
+ $parts=parse_url($cfg);$host=strtolower(preg_replace('/:\\d+$/','',$_SERVER['HTTP_HOST']??'')??'');
+ $platform=strtolower($config['app']['platform_domain']??'');
+ $root=($host===$platform||$host==='www.'.$platform||in_array($host,['localhost','127.0.0.1','::1'],true));
+ $subdomain=($platform!==''&&str_ends_with($host,'.'.$platform));
+ $custom=$root||$subdomain?true:(db_one($pdo,'SELECT id FROM school_domains WHERE school_id=? AND domain=? AND verified_at IS NOT NULL',[(int)$tenant['id'],$host])!==null);
+ if(!$custom){$host=strtolower($parts['host']??'localhost');}
  $scheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':($parts['scheme']??'https');
  $prefix=rtrim($parts['path']??'','/');
  $base=$scheme.'://'.$host.$prefix.'/'.ltrim($path,'/');
- $platform=strtolower($config['app']['platform_domain']??'');
- if($host===$platform||$host==='www.'.$platform||in_array($host,['localhost','127.0.0.1','::1'],true)){$base.=str_contains($base,'?')?'&':'?';$base.='school='.rawurlencode($tenant['slug']);}
+ if($root||!$custom){$base.=str_contains($base,'?')?'&':'?';$base.='school='.rawurlencode($tenant['slug']);}
  return $base;
 }
 function csrf_token(): string { if(empty($_SESSION['_csrf'])) $_SESSION['_csrf']=bin2hex(random_bytes(32)); return $_SESSION['_csrf']; }
