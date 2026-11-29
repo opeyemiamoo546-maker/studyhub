@@ -20,10 +20,17 @@ if($page==='login'&&$_SERVER['REQUEST_METHOD']==='POST'){
  $q=$tenant?'SELECT * FROM users WHERE school_id=? AND email=? AND status=\'active\' LIMIT 1':"SELECT * FROM users WHERE school_id IS NULL AND role='super_admin' AND email=? AND status='active' LIMIT 1";
  $params=$tenant?[$schoolId,$email]:[$email];$a=db_one($pdo,$q,$params);
  if($a&&password_verify($pass,$a['password_hash'])&&($a['role']==='super_admin'||(int)$a['school_id']===(int)($tenant['id']??0))){
+  if(empty($a['email_verified_at'])){$token=security_issue_token($pdo,(int)$a['id'],$a['school_id']===null?null:(int)$a['school_id'],'email_verify',86400);$link=url('index.php?page=email_verify&token='.$token);if(!security_send_mail($config,$a['email'],'Verify your SchoolPilot email',"Verify your email address within 24 hours by opening this link:\n\n".$link."\n\nIf you did not request this, contact your school administrator.")){flash('error','Your email is not verified and the verification email could not be sent. Ask your administrator to configure outbound email.');go('login');}flash('success','Please check your email for a verification link before signing in.');go('login');}
   if(!empty($a['two_factor_enabled'])){$code=security_issue_code($pdo,(int)$a['id'],$a['school_id']===null?null:(int)$a['school_id']);$sent=security_send_mail($config,$a['email'],'Your SchoolPilot sign-in code',"Your sign-in verification code is: ".$code."\n\nIt expires in 10 minutes. If you did not request this, secure your account.");if(!$sent){flash('error','We could not send your verification code. Contact your platform administrator to check outbound email settings.');go('login');}$_SESSION['_2fa_user']=(int)$a['id'];$_SESSION['_2fa_expires']=time()+600;go('login');}
   login_user($a);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$email,$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$a['id']]);audit($pdo,$a['school_id']===null?null:(int)$a['school_id'],(int)$a['id'],'login');go('overview');
  }
  $pdo->prepare('INSERT INTO login_attempts(school_id,email,ip_address,attempted_at) VALUES(?,?,?,NOW())')->execute([$schoolId,$email,$ip]);flash('error','Email or password is incorrect, or this account does not belong to this school.');go('login');
+}
+if($page==='email_verify'){
+ $row=security_consume_token($pdo,(string)($_GET['token']??''),'email_verify');
+ if($row&&(($row['school_id']===null&&!$tenant)||($tenant&&(int)$row['school_id']===(int)$tenant['id']))){$pdo->prepare('UPDATE users SET email_verified_at=COALESCE(email_verified_at,NOW()) WHERE id=?')->execute([$row['user_id']]);flash('success','Your email address has been verified. You can now sign in.');}
+ else flash('error','This email verification link is invalid, expired or belongs to a different school website.');
+ go('login');
 }
 if($page==='payment_callback'&&$tenant){
  $u=require_login();$reference=trim((string)($_GET['reference']??''));$secret=(string)($config['payments']['paystack_secret_key']??'');$notice='Payment could not be verified. Contact your school accounts office with your payment reference.';
