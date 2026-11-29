@@ -9,7 +9,7 @@ function security_send_mail(array $config,string $to,string $subject,string $bod
 }
 function security_issue_token(PDO $pdo,int $userId,?int $schoolId,string $purpose,int $ttlSeconds=1800): string {
  $raw=bin2hex(random_bytes(32));$hash=hash('sha256',$raw);
- $pdo->prepare('DELETE FROM user_security_tokens WHERE user_id=? AND purpose=?')->execute([$userId,$purpose]);
+ if($purpose==='login_otp')$pdo->prepare('DELETE FROM user_security_tokens WHERE user_id=? AND purpose=?')->execute([$userId,$purpose]);
  $pdo->prepare('INSERT INTO user_security_tokens(user_id,school_id,purpose,token_hash,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL ? SECOND))')->execute([$userId,$schoolId,$purpose,$hash,$ttlSeconds]);
  return $raw;
 }
