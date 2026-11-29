@@ -8,5 +8,6 @@ return [
   'setup_key'=>'REPLACE-WITH-A-LONG-RANDOM-ONE-TIME-SETUP-KEY',
   'timezone'=>'Africa/Lagos','session_name'=>'SCHOOLPILOTSESSID','debug'=>false
  ],
+ 'mail'=>['from_address'=>'no-reply@example.com','from_name'=>'SchoolPilot'],
  'payments'=>['paystack_secret_key'=>'','paystack_public_key'=>'']
 ];
