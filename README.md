@@ -1,77 +1,128 @@
 # SchoolPilot — Multi-school management platform
 
-SchoolPilot is being rebuilt from the original browser-only school demonstration into a PHP/MySQL multi-tenant application. Each school has its own website identity, administrator account and private records while the platform owner manages onboarding centrally.
+SchoolPilot is a PHP 8.2+ / MySQL multi-tenant school management platform. One hosted application serves independent schools: each school has its own administrator, branding, domain, website, staff, students and private records.
 
-## Current implementation
+## Platform design
 
-- Premium editorial interface: DM Serif Display headings, Inter interface text, Desert Sun (#DC9750) and Dark Blue (#1E2640), responsive layout and reduced-motion support.
-- PHP 8.2+ / MySQL or compatible MariaDB backend using PDO prepared statements.
-- Server-side password hashing, session regeneration, CSRF tokens and role checks.
-- Super Admin: create schools, create the first school administrator and manage custom-domain verification.
-- Tenant resolution by verified custom domain, configured platform subdomain, or school slug query mode.
-- School Admin: dynamic school identity and homepage content, student registration, class and subject setup, staff account creation, attendance, announcements and fee invoice creation.
-- Tenant-scoped SQL queries for all implemented school data screens and actions.
-- Audit events for key authentication and platform administration actions.
-- Production schema includes academic sessions, students, staff, guardians, attendance, assessments, scores, assignments, announcements, invoices, payments and audit logs.
-- PHP syntax-check workflow.
+- PHP 8.2+, PDO MySQL and MySQL/MariaDB.
+- DM Serif Display headings and Inter interface typography.
+- Dark Blue (#1E2640), Desert Sun (#DC9750), warm paper surfaces, responsive layouts, subtle motion and print-friendly report cards.
+- Every school-owned record is scoped by school_id. School selection comes from a verified domain, configured school subdomain or school slug; a browser-submitted school_id is never trusted.
+- Super Admin creates school tenants and first school administrators. Each school admin manages that school's identity, users and records.
 
-## Installation
+## Implemented modules
+
+### Platform owner
+- Create schools and their first school administrator.
+- Activate/suspend schools.
+- Add custom domains and verify ownership with DNS TXT records.
+- View platform-level school counts and onboarding.
+
+### School administration
+- Dynamic school website name, motto, contact details, homepage content, brand colours and validated logo upload.
+- Student registration, optional student portal login creation, classes and subjects.
+- Staff accounts for teachers, accountants and librarians.
+- Parent/guardian records and optional linked parent portal login.
+- Academic sessions and current-session selection.
+- Admissions application form on each public school website, application review and status tracking.
+- Daily attendance registers.
+- Class timetable and teacher allocation.
+- Announcements with in-app notifications to the selected audience.
+- Assignments, student text submissions, teacher grading and feedback.
+- Assessments, score entry, result publishing, configurable grade bands and print-to-PDF report cards.
+- CBT question bank, exam creation, student exam attempts and automatic objective scoring.
+- Fee invoices, manual payment recording and Paystack checkout/verification.
+- Payroll records, approval and paid-status tracking.
+- Library catalogue, book issue and return tracking.
+- Hostel rooms, occupancy and student allocations.
+- Transport routes and student allocations.
+- Inventory register, stock-in, stock-out and adjustment history.
+- Internal messages, inbox/outbox and in-app notifications.
+- Student and parent portals with linked academic information and published reports.
+
+### Role access
+- Super Admin: platform-wide school onboarding and domains.
+- School Admin: school configuration and all school operations.
+- Teacher: assignments, grading, CBT authoring, timetable and messages.
+- Student: own assignments, CBT exams, timetable, fees and published reports.
+- Parent: linked children's fee invoices and reports, plus messages.
+- Accountant: payroll preparation and messages.
+- Librarian: library and inventory tasks.
+
+## Installation: new platform
 
 1. Create a MySQL database and database user.
 2. Copy config/config.example.php to config/config.php.
 3. Set database host, database name, username and password.
-4. Set app.base_url to the canonical platform URL, for example https://schoolpilot.example.com.
-5. Set app.platform_domain to the root platform domain used for school subdomains.
-6. Replace app.setup_key with a unique random value of at least 24 characters. Never commit config/config.php.
-7. Upload the repository to a PHP 8.2+ web root with PDO MySQL enabled.
-8. Open /install.php, enter the setup key and create the first Super Admin account.
-9. After installation succeeds, delete install.php from the server.
-10. Sign in at /index.php?page=login and create your first school from Schools.
+4. Set app.base_url to the canonical platform URL.
+5. Set app.platform_domain to the root domain used for school subdomains.
+6. Set app.setup_key to a unique random value of at least 24 characters.
+7. Set payments.paystack_secret_key and payments.paystack_public_key in the private config file when Paystack is enabled. Never commit config/config.php or live keys.
+8. Upload the repository to a PHP 8.2+ web root with PDO MySQL and cURL enabled.
+9. Open /install.php, enter the setup key and create the first Super Admin account.
+10. Delete install.php from the server after successful installation.
 
 The installer stops if it detects an existing schools table. Back up your database before any schema changes.
 
+## Upgrade an existing SchoolPilot installation
+
+1. Back up the complete database.
+2. Upload the new repository files without overwriting config/config.php.
+3. Confirm the new database/upgrade-2026-11.sql file is present.
+4. Open /upgrade.php and enter the private setup key.
+5. When it reports success, delete upgrade.php from the server.
+6. Configure Paystack keys privately in config/config.php and set the Paystack webhook URL to https://YOUR-PLATFORM-HOST/paystack-webhook.php.
+
+The upgrade script only creates the additional module tables. It does not delete or rewrite existing school records.
+
 ## School websites and domains
 
-- Platform subdomain: configure wildcard DNS (*.schoolpilot.example.com) to point to the application and set platform_domain in config. A school slug such as bright-future resolves to bright-future.schoolpilot.example.com.
-- School slug mode: the platform can resolve ?school=bright-future on the main domain. This is useful for local development and shared hosting without wildcard DNS.
-- Custom domain: add the domain in Super Admin → Domains. Publish the exact TXT record displayed by SchoolPilot at _schoolpilot-verification.yourdomain.tld. Once DNS is visible, use Verify DNS. The domain is not routed to a school before verification. Configure the domain's A/AAAA or CNAME record and HTTPS certificate at the hosting/DNS provider as well.
+- School slug mode: /?school=bright-future. Useful on shared hosting without wildcard DNS.
+- Platform subdomain: configure wildcard DNS (*.schoolpilot.example.com) to point to the application and set platform_domain. A school slug resolves to bright-future.schoolpilot.example.com.
+- Custom domain: add the domain in Super Admin → Domains. Publish the exact TXT record at _schoolpilot-verification.yourdomain.tld and use Verify DNS. Configure the domain's A/AAAA or CNAME and HTTPS certificate with the hosting provider.
+- Changing the display name updates the school site and portal labels; it does not rename a domain or the permanent school slug.
 
-Changing a school's display name updates the website and portal labels from the database. It does not automatically rename a domain or the immutable school slug.
+## Paystack payments
 
-## Tenant isolation and security
+- A student can pay only an invoice belonging to their own linked student record.
+- A parent can pay only an invoice belonging to a child linked to their guardian record.
+- The server creates a pending payment and initializes Paystack using the private secret key.
+- The callback verifies the reference with Paystack's API and compares the verified amount before updating the invoice.
+- The webhook validates the X-Paystack-Signature HMAC and reconciles successful charges idempotently.
+- Set the webhook URL in the Paystack dashboard to /paystack-webhook.php.
+- Test with Paystack test credentials before switching to live keys. Do not treat a browser redirect alone as proof of payment.
 
-Every school-owned table includes a school_id. Application queries derive the active school from the authenticated session and resolved host/slug; browser-supplied school IDs are not accepted as authority. Student class IDs and invoice student IDs are checked against the active school before writes. Staff roles are restricted from school-administration screens.
+## Security and production readiness
 
-This is a solid starting security boundary, not a substitute for a professional production security review. Before onboarding real schools, add automated tenant-escape tests, rate limiting, password reset and email verification, MFA for privileged users, backup/restore drills, secure file uploads, stricter role-permission policies and monitoring. Use HTTPS everywhere.
+Included protections: password hashing, session regeneration, CSRF tokens, prepared statements, role checks, tenant-scoped queries, domain verification, MIME/size-checked school logos, upload script blocking, and signed Paystack webhook validation.
 
-## Current module status
+Important production work still required before real schools and student data are onboarded:
+- Full end-to-end functional tests on the actual hosting/database configuration, especially tenant escape tests across every new module.
+- Rate limiting, email verification, password reset, MFA for privileged accounts and secure account recovery.
+- Stronger audit coverage, centralized error monitoring and alerting.
+- File uploads for assignments and student documents, with private storage and access-controlled downloads.
+- CBT exam timing enforcement on the server, question randomization review, autosave, accessibility, anti-cheating policy and load testing. Current CBT is a basic objective-question workflow, not a proctored examination system.
+- Result approval workflow, attendance reports, transcript export and signed PDF/report templates.
+- Paystack test/live account configuration, webhook delivery tests, reconciliation and refund handling.
+- Payroll is a register and approval workflow; it does not send bank transfers. Library, transport, hostel and inventory are operational registers, not external integrations.
+- Backups, restore drills, HTTPS, database least-privilege credentials and an independent security review.
 
-The backend foundations and first operational modules are in place, but this is not yet a finished, production-certified school ERP.
-- Students, classes, subjects, staff accounts, attendance, announcements, school identity (including validated school-logo uploads), assessment creation, score entry, result publishing and fee invoice records have working create/read workflows.
-- Fee invoice records are not payment collection. Paystack checkout, signed webhook verification and reconciliation still need to be integrated before accepting money.
-- Assessment creation, score entry and publishing are implemented. Result approval stages, printable report cards, grade scales and CBT authoring/exam delivery still need their application workflows.
-- Teacher/student/parent personal dashboards are role-isolated placeholders until their own data workflows are completed.
-- Guardian management, library, transport, hostel, inventory, payroll, messaging, notifications and admissions application workflows remain future modules.
-- School logo upload is enabled with MIME and size checks. Student document uploads and other file workflows are not yet enabled.
-- Domain verification is implemented, but DNS routing and TLS certificates must be configured with the hosting provider.
+Do not enter real student data until these production checks are completed. The application code and PHP syntax CI do not certify the hosting environment or database configuration.
 
-Do not enter real student data until the remaining workflows, security checks and backups have been completed.
-
-## Deployment notes
-
-A normal shared PHP host can run the PHP/MySQL application if it supports PHP 8.2+, PDO MySQL, sessions, password_hash, random_bytes and DNS TXT lookups. Wildcard subdomains, custom domains, SSL certificates and scheduled tasks depend on the hosting provider. For a large multi-school deployment, use a VPS or managed cloud host with backups, monitoring and a supported email service.
-
-## Structure
+## Important files
 
 - index.php — application entry point
-- platform.php — tenant-aware application routes and first operational workflows
-- app/ — bootstrap, auth, tenant resolver, helpers and layout
+- platform.php — tenant-aware routes and application workflows
+- app/ — bootstrap, authentication, tenant resolver, helpers and layout
 - config/config.example.php — safe configuration template
-- database/production-schema.sql — multi-tenant MySQL schema
-- install.php — first-time schema and Super Admin installer
-- assets/css/platform.css — premium responsive platform UI
-- assets/js/platform.js — progressive-enhancement interactions
+- database/production-schema.sql — full schema for new installations
+- database/upgrade-2026-11.sql — repeatable module upgrade for existing installations
+- install.php — first-time setup (delete after use)
+- upgrade.php — existing-database upgrade (delete after use)
+- paystack-webhook.php — signed Paystack webhook endpoint
+- assets/css/platform.css — responsive UI and print styles
+- assets/js/platform.js — progressive enhancement
 
+## Hosting notes
 
-
-
+A shared PHP host can run the application if it supports PHP 8.2+, PDO MySQL, cURL, sessions, fileinfo, DNS TXT lookups and the required PHP functions. Wildcard subdomains, custom domains, SSL certificates, webhook reachability and scheduled tasks depend on the provider. For a commercial multi-school service, use managed hosting or a VPS with automated backups, monitoring and a supported transactional email service.
