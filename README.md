@@ -1,35 +1,77 @@
-# SchoolPilot — School Management Demo
+# SchoolPilot — Multi-school management platform
 
-A reusable, responsive school-management demonstration for presenting a proposed digital platform to Nigerian secondary schools.
+SchoolPilot is being rebuilt from the original browser-only school demonstration into a PHP/MySQL multi-tenant application. Each school has its own website identity, administrator account and private records while the platform owner manages onboarding centrally.
 
-## Demo modules
-- Administrator workspace with school branding, student and teacher directories, classes, subjects, results, announcements and performance overview.
-- Interactive teacher workspace with sample assigned classes, assignment creation, student submission review, grading and feedback, plus examination mark entry.
-- Interactive student portal with report-card records, class assignments, submission workflow, teacher feedback, WAEC practice history and average score.
-- WAEC-style practice bank across Mathematics, English Language, Biology, Chemistry, Physics and Economics.
-- Timed subject practice and a post-test review for every question: the student's response, the correct option, a worked explanation and notes on why the distractors are incorrect. Completed practice attempts are saved in the browser and shown in the student learning history.
-- School identity customisation, responsive layout and browser-local sample data.
+## Current implementation
 
-## Run locally
-1. Download or clone this repository.
-2. Put the folder in a PHP web root (for XAMPP, the htdocs folder).
-3. Open http://localhost/studyhub/ or run `php -S localhost:8000` from the project directory.
+- Premium editorial interface: DM Serif Display headings, Inter interface text, Desert Sun (#DC9750) and Dark Blue (#1E2640), responsive layout and reduced-motion support.
+- PHP 8.2+ / MySQL or compatible MariaDB backend using PDO prepared statements.
+- Server-side password hashing, session regeneration, CSRF tokens and role checks.
+- Super Admin: create schools, create the first school administrator and manage custom-domain verification.
+- Tenant resolution by verified custom domain, configured platform subdomain, or school slug query mode.
+- School Admin: dynamic school identity and homepage content, student registration, class and subject setup, staff account creation, attendance, announcements and fee invoice creation.
+- Tenant-scoped SQL queries for all implemented school data screens and actions.
+- Audit events for key authentication and platform administration actions.
+- Production schema includes academic sessions, students, staff, guardians, attendance, assessments, scores, assignments, announcements, invoices, payments and audit logs.
+- PHP syntax-check workflow.
 
-## Demo accounts
-Use **Preview portals** in the top bar to switch between Administrator, Teacher and Student experiences. No passwords are needed because this is a guided demonstration, not real authentication.
+## Installation
 
-## Demo data and limitations
-All names, scores, teacher assignments, assignment submissions, teacher feedback, portal activity and practice questions are illustrative demo content. Data is saved in the current browser's localStorage. Teacher and student role previews share the same browser demo data and are not separate authenticated accounts. There is no live multi-user database, secure authentication, cross-device sync, server-side test security, official WAEC question licensing, parent account or payment integration. Do not enter real student personal information.
+1. Create a MySQL database and database user.
+2. Copy config/config.example.php to config/config.php.
+3. Set database host, database name, username and password.
+4. Set app.base_url to the canonical platform URL, for example https://schoolpilot.example.com.
+5. Set app.platform_domain to the root platform domain used for school subdomains.
+6. Replace app.setup_key with a unique random value of at least 24 characters. Never commit config/config.php.
+7. Upload the repository to a PHP 8.2+ web root with PDO MySQL enabled.
+8. Open /install.php, enter the setup key and create the first Super Admin account.
+9. After installation succeeds, delete install.php from the server.
+10. Sign in at /index.php?page=login and create your first school from Schools.
 
-The question bank contains original WAEC-style practice questions, not a claim that these are official past questions. The explanations are educational notes written for this demo and should be reviewed by a qualified subject teacher before commercial or classroom use.
+The installer stops if it detects an existing schools table. Back up your database before any schema changes.
 
-A production deployment would need PHP/MySQL persistence, password hashing, role-based access control, CSRF protection, tenant isolation, audit logs, backups, secure CBT scheduling and marking, result approval, privacy/security testing and a larger verified/licensed question bank.
+## School websites and domains
+
+- Platform subdomain: configure wildcard DNS (*.schoolpilot.example.com) to point to the application and set platform_domain in config. A school slug such as bright-future resolves to bright-future.schoolpilot.example.com.
+- School slug mode: the platform can resolve ?school=bright-future on the main domain. This is useful for local development and shared hosting without wildcard DNS.
+- Custom domain: add the domain in Super Admin → Domains. Publish the exact TXT record displayed by SchoolPilot at _schoolpilot-verification.yourdomain.tld. Once DNS is visible, use Verify DNS. The domain is not routed to a school before verification. Configure the domain's A/AAAA or CNAME record and HTTPS certificate at the hosting/DNS provider as well.
+
+Changing a school's display name updates the website and portal labels from the database. It does not automatically rename a domain or the immutable school slug.
+
+## Tenant isolation and security
+
+Every school-owned table includes a school_id. Application queries derive the active school from the authenticated session and resolved host/slug; browser-supplied school IDs are not accepted as authority. Student class IDs and invoice student IDs are checked against the active school before writes. Staff roles are restricted from school-administration screens.
+
+This is a solid starting security boundary, not a substitute for a professional production security review. Before onboarding real schools, add automated tenant-escape tests, rate limiting, password reset and email verification, MFA for privileged users, backup/restore drills, secure file uploads, stricter role-permission policies and monitoring. Use HTTPS everywhere.
+
+## Current module status
+
+The backend foundations and first operational modules are in place, but this is not yet a finished, production-certified school ERP.
+- Students, classes, subjects, staff accounts, attendance, announcements, school identity (including validated school-logo uploads), assessment creation, score entry, result publishing and fee invoice records have working create/read workflows.
+- Fee invoice records are not payment collection. Paystack checkout, signed webhook verification and reconciliation still need to be integrated before accepting money.
+- Assessment creation, score entry and publishing are implemented. Result approval stages, printable report cards, grade scales and CBT authoring/exam delivery still need their application workflows.
+- Teacher/student/parent personal dashboards are role-isolated placeholders until their own data workflows are completed.
+- Guardian management, library, transport, hostel, inventory, payroll, messaging, notifications and admissions application workflows remain future modules.
+- School logo upload is enabled with MIME and size checks. Student document uploads and other file workflows are not yet enabled.
+- Domain verification is implemented, but DNS routing and TLS certificates must be configured with the hosting provider.
+
+Do not enter real student data until the remaining workflows, security checks and backups have been completed.
+
+## Deployment notes
+
+A normal shared PHP host can run the PHP/MySQL application if it supports PHP 8.2+, PDO MySQL, sessions, password_hash, random_bytes and DNS TXT lookups. Wildcard subdomains, custom domains, SSL certificates and scheduled tasks depend on the hosting provider. For a large multi-school deployment, use a VPS or managed cloud host with backups, monitoring and a supported email service.
 
 ## Structure
-- `index.php` — PHP application shell
-- `assets/css/app.css` — responsive interface and portal/review styling
-- `assets/js/app.js` — demo workflows, sample bank and browser-local persistence
-- `database/schema.sql` — starting database schema
 
-## Visual design
-The interface includes a premium editorial-inspired visual layer using DM Serif Display for expressive headings, Inter for readable interface text, and a Desert Sun (#DC9750) / Dark Blue (#1E2640) palette. The palette is a starting identity, not a fixed template for every school's public website. Motion is restrained and includes reduced-motion support.
+- index.php — application entry point
+- platform.php — tenant-aware application routes and first operational workflows
+- app/ — bootstrap, auth, tenant resolver, helpers and layout
+- config/config.example.php — safe configuration template
+- database/production-schema.sql — multi-tenant MySQL schema
+- install.php — first-time schema and Super Admin installer
+- assets/css/platform.css — premium responsive platform UI
+- assets/js/platform.js — progressive-enhancement interactions
+
+
+
+
