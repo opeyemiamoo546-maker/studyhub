@@ -5,3 +5,6 @@
 /.env
 *.log
 .DS_Store
+
+/uploads/schools/*
+!/uploads/.htaccess
