@@ -28,7 +28,7 @@ function security_mail_link(array $config,string $path,string $token): string {
 function security_issue_code(PDO $pdo,int $userId,?int $schoolId,string $purpose='login_otp',int $ttlSeconds=600): string {
  $ttlSeconds=max(60,min(3600,$ttlSeconds));$code=(string)random_int(100000,999999);$hash=hash('sha256',$code);
  $pdo->prepare('DELETE FROM user_security_tokens WHERE user_id=? AND purpose=?')->execute([$userId,$purpose]);
- $pdo->prepare('INSERT INTO user_security_tokens(user_id,school_id,purpose,token_hash,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL ".$ttlSeconds." SECOND))')->execute([$userId,$schoolId,$purpose,$hash]);
+ $pdo->prepare('INSERT INTO user_security_tokens(user_id,school_id,purpose,token_hash,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL '.$ttlSeconds.' SECOND))')->execute([$userId,$schoolId,$purpose,$hash]);
  return $code;
 }
 function security_consume_code(PDO $pdo,int $userId,string $code,string $purpose='login_otp'): bool {
