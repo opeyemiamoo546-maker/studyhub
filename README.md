@@ -30,3 +30,6 @@ A production deployment would need PHP/MySQL persistence, password hashing, role
 - `assets/css/app.css` — responsive interface and portal/review styling
 - `assets/js/app.js` — demo workflows, sample bank and browser-local persistence
 - `database/schema.sql` — starting database schema
+
+## Visual design
+The interface includes a premium editorial-inspired visual layer using DM Serif Display for expressive headings, Inter for readable interface text, and a Desert Sun (#DC9750) / Dark Blue (#1E2640) palette. The palette is a starting identity, not a fixed template for every school's public website. Motion is restrained and includes reduced-motion support.
