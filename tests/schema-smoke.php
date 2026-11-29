@@ -8,5 +8,5 @@ foreach(['database/production-schema.sql','database/upgrade-2026-11.sql'] as $fi
 }
 $expected=['schools','users','students','academic_sessions','admission_applications','timetable_entries','cbt_questions','cbt_exams','cbt_attempts','library_books','library_loans','transport_routes','payroll_records','school_messages','school_notifications','hostel_rooms','hostel_allocations','inventory_items','inventory_transactions','user_security_tokens','login_attempts'];
 foreach($expected as $table){$found=$pdo->query("SHOW TABLES LIKE ".$pdo->quote($table))->fetchColumn();if(!$found)throw new RuntimeException('Missing schema table: '.$table);}
-$column=$pdo->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'")->fetchColumn();if(!$column)throw new RuntimeException('Missing users.two_factor_enabled');
+$column=$pdo->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'")->fetchColumn();if(!$column)throw new RuntimeException('Missing users.two_factor_enabled');$verified=$pdo->query("SHOW COLUMNS FROM users LIKE 'email_verified_at'")->fetchColumn();if(!$verified)throw new RuntimeException('Missing users.email_verified_at');
 echo "Fresh schema and repeatable upgrade passed. ".count($expected)." tables checked.\n";
