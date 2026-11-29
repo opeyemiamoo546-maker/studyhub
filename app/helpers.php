@@ -4,16 +4,23 @@ function h(mixed $v): string { return htmlspecialchars((string)$v,ENT_QUOTES|ENT
 function redirect(string $to): never { header('Location: '.$to); exit; }
 function url(string $path=''): string {
  global $config,$tenant,$pdo;
- $cfg=$config['app']['base_url']??'';
- if(!$tenant)return rtrim($cfg,'/').'/'.ltrim($path,'/');
- $parts=parse_url($cfg);$host=strtolower(preg_replace('/:\\d+$/','',$_SERVER['HTTP_HOST']??'')??'');
- $platform=strtolower($config['app']['platform_domain']??'');
- $root=($host===$platform||$host==='www.'.$platform||in_array($host,['localhost','127.0.0.1','::1'],true));
+ $cfg=(string)($config['app']['base_url']??'');
+ $parts=parse_url($cfg) ?: [];
+ $requestHost=strtolower(preg_replace('/:\\d+$/','',(string)($_SERVER['HTTP_HOST']??''))??'');
+ $requestScheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':((strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO']??''))==='https')?'https':'http');
+ $configuredHost=strtolower((string)($parts['host']??''));
+ $configuredPath=rtrim((string)($parts['path']??''),'/');
+ // On shared hosting the configured development URL may be stale. Prefer the actual
+ // host serving this request; retain a configured subdirectory only when hosts match.
+ $host=$requestHost!==''?$requestHost:($configuredHost?:'localhost');
+ $prefix=($configuredHost!==''&&$configuredHost===$host)?$configuredPath:'';
+ $scheme=$requestScheme;
+ $platform=strtolower((string)($config['app']['platform_domain']??''));
+ $root=($platform!==''&&($host===$platform||$host==='www.'.$platform))||in_array($host,['localhost','127.0.0.1','::1'],true);
  $subdomain=($platform!==''&&str_ends_with($host,'.'.$platform));
+ if(!$tenant) return $scheme.'://'.$host.$prefix.'/'.ltrim($path,'/');
  $custom=$root||$subdomain?true:(db_one($pdo,'SELECT id FROM school_domains WHERE school_id=? AND domain=? AND verified_at IS NOT NULL',[(int)$tenant['id'],$host])!==null);
- if(!$custom){$host=strtolower($parts['host']??'localhost');}
- $scheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':($parts['scheme']??'https');
- $prefix=rtrim($parts['path']??'','/');
+ if(!$custom){$host=$configuredHost?:$host;$scheme=(string)($parts['scheme']??$scheme);$prefix=$configuredPath;}
  $base=$scheme.'://'.$host.$prefix.'/'.ltrim($path,'/');
  if($root||!$custom){$base.=str_contains($base,'?')?'&':'?';$base.='school='.rawurlencode($tenant['slug']);}
  return $base;
