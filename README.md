@@ -72,3 +72,4 @@ A normal shared PHP host can run the PHP/MySQL application if it supports PHP 8.
 - assets/css/platform.css — premium responsive platform UI
 - assets/js/platform.js — progressive-enhancement interactions
 
+
