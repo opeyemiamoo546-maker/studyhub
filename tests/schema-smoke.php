@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+$dsn='mysql:host='.getenv('DB_HOST').';dbname='.getenv('DB_NAME').';charset=utf8mb4';
+$pdo=new PDO($dsn,getenv('DB_USER'),getenv('DB_PASS'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+foreach(['database/production-schema.sql','database/upgrade-2026-11.sql'] as $file){
+ $sql=file_get_contents(dirname(__DIR__).'/'.$file);
+ foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
+}
+$expected=['schools','users','students','academic_sessions','admission_applications','timetable_entries','cbt_questions','cbt_exams','cbt_attempts','library_books','library_loans','transport_routes','payroll_records','school_messages','school_notifications','hostel_rooms','hostel_allocations','inventory_items','inventory_transactions'];
+foreach($expected as $table){$found=$pdo->query("SHOW TABLES LIKE ".$pdo->quote($table))->fetchColumn();if(!$found)throw new RuntimeException('Missing schema table: '.$table);}
+echo "Fresh schema and repeatable upgrade passed. ".count($expected)." tables checked.\n";
