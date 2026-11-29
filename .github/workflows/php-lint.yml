@@ -1,7 +1,7 @@
 name: PHP and database checks
 on:
   push:
-    branches: [main, schoolpilot-remaining-modules]
+    branches: [main, schoolpilot-remaining-modules, schoolpilot-security-completion]
   pull_request:
     branches: [main]
 jobs:
