@@ -47,12 +47,12 @@ This is a solid starting security boundary, not a substitute for a professional 
 ## Current module status
 
 The backend foundations and first operational modules are in place, but this is not yet a finished, production-certified school ERP.
-- Students, classes, subjects, staff accounts, attendance, announcements, school identity and fee invoice records have working create/read workflows.
+- Students, classes, subjects, staff accounts, attendance, announcements, school identity (including validated school-logo uploads), assessment creation, score entry, result publishing and fee invoice records have working create/read workflows.
 - Fee invoice records are not payment collection. Paystack checkout, signed webhook verification and reconciliation still need to be integrated before accepting money.
-- Assessment tables exist, but score entry, result approval, printable report cards and CBT authoring/exam delivery still need their application workflows.
+- Assessment creation, score entry and publishing are implemented. Result approval stages, printable report cards, grade scales and CBT authoring/exam delivery still need their application workflows.
 - Teacher/student/parent personal dashboards are role-isolated placeholders until their own data workflows are completed.
 - Guardian management, library, transport, hostel, inventory, payroll, messaging, notifications and admissions application workflows remain future modules.
-- Logo and document upload management is not yet enabled.
+- School logo upload is enabled with MIME and size checks. Student document uploads and other file workflows are not yet enabled.
 - Domain verification is implemented, but DNS routing and TLS certificates must be configured with the hosting provider.
 
 Do not enter real student data until the remaining workflows, security checks and backups have been completed.
