@@ -7,7 +7,7 @@ require dirname(__DIR__).'/app/tenant.php';
 $pdo->beginTransaction();
 try{
  $pdo->exec("INSERT INTO schools(name,slug,status) VALUES('Tenant Alpha','tenant-alpha','active'),('Tenant Beta','tenant-beta','active')");
- $alpha=(int)$pdo->lastInsertId()-1;$beta=(int)$pdo->lastInsertId();
+ $alpha=(int)db_one($pdo,'SELECT id FROM schools WHERE slug=?',['tenant-alpha'])['id'];$beta=(int)db_one($pdo,'SELECT id FROM schools WHERE slug=?',['tenant-beta'])['id'];
  $pdo->prepare("INSERT INTO school_domains(school_id,domain,verified_at) VALUES(?, 'alpha.schoolpilot.test', NOW())")->execute([$alpha]);
  $config=['app'=>['platform_domain'=>'schoolpilot.test']];
  $_SERVER['HTTP_HOST']='alpha.schoolpilot.test';$_GET=['school'=>'tenant-beta'];
