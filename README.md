@@ -71,3 +71,4 @@ A normal shared PHP host can run the PHP/MySQL application if it supports PHP 8.
 - install.php — first-time schema and Super Admin installer
 - assets/css/platform.css — premium responsive platform UI
 - assets/js/platform.js — progressive-enhancement interactions
+
