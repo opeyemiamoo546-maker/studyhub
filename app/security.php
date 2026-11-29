@@ -4,7 +4,7 @@ function security_send_mail(array $config,string $to,string $subject,string $bod
  $from=trim((string)($config['mail']['from_address']??''));
  $name=trim((string)($config['mail']['from_name']??'SchoolPilot'));
  if($from===''||!filter_var($from,FILTER_VALIDATE_EMAIL)||!filter_var($to,FILTER_VALIDATE_EMAIL)||!function_exists('mail'))return false;
- $headers=['MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','From: '.mb_encode_mimeheader($name).' <'.$from.'>','X-Mailer: SchoolPilot'];
+ $headers=['MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','From: '.preg_replace('/[^A-Za-z0-9 ._-]/','',$name).' <'.$from.'>','X-Mailer: SchoolPilot'];
  return @mail($to,$subject,$body,implode("\r\n",$headers));
 }
 function security_issue_token(PDO $pdo,int $userId,?int $schoolId,string $purpose,int $ttlSeconds=1800): string {
