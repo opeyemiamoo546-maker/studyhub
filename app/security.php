@@ -24,3 +24,16 @@ function security_mail_link(array $config,string $path,string $token): string {
  $base=rtrim((string)($config['app']['base_url']??''),'/');
  return $base.'/index.php?page='.$path.'&token='.rawurlencode($token);
 }
+
+function security_issue_code(PDO $pdo,int $userId,?int $schoolId,string $purpose='login_otp',int $ttlSeconds=600): string {
+ $code=(string)random_int(100000,999999);$hash=hash('sha256',$code);
+ $pdo->prepare('DELETE FROM user_security_tokens WHERE user_id=? AND purpose=?')->execute([$userId,$purpose]);
+ $pdo->prepare('INSERT INTO user_security_tokens(user_id,school_id,purpose,token_hash,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL ? SECOND))')->execute([$userId,$schoolId,$purpose,$hash,$ttlSeconds]);
+ return $code;
+}
+function security_consume_code(PDO $pdo,int $userId,string $code,string $purpose='login_otp'): bool {
+ if(!preg_match('/^\\d{6}$/',$code))return false;
+ $row=db_one($pdo,'SELECT id FROM user_security_tokens WHERE user_id=? AND purpose=? AND token_hash=? AND used_at IS NULL AND expires_at>NOW() ORDER BY id DESC LIMIT 1',[$userId,$purpose,hash('sha256',$code)]);
+ if(!$row)return false;
+ $pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL')->execute([$row['id']]);return true;
+}
