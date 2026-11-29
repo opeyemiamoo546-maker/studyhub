@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+function security_send_mail(array $config,string $to,string $subject,string $body): bool {
+ $from=trim((string)($config['mail']['from_address']??''));
+ $name=trim((string)($config['mail']['from_name']??'SchoolPilot'));
+ if($from===''||!filter_var($from,FILTER_VALIDATE_EMAIL)||!filter_var($to,FILTER_VALIDATE_EMAIL)||!function_exists('mail'))return false;
+ $headers=['MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','From: '.mb_encode_mimeheader($name).' <'.$from.'>','X-Mailer: SchoolPilot'];
+ return @mail($to,$subject,$body,implode("\r\n",$headers));
+}
+function security_issue_token(PDO $pdo,int $userId,?int $schoolId,string $purpose,int $ttlSeconds=1800): string {
+ $raw=bin2hex(random_bytes(32));$hash=hash('sha256',$raw);
+ $pdo->prepare('DELETE FROM user_security_tokens WHERE user_id=? AND purpose=?')->execute([$userId,$purpose]);
+ $pdo->prepare('INSERT INTO user_security_tokens(user_id,school_id,purpose,token_hash,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL ? SECOND))')->execute([$userId,$schoolId,$purpose,$hash,$ttlSeconds]);
+ return $raw;
+}
+function security_consume_token(PDO $pdo,string $raw,string $purpose): ?array {
+ if(!preg_match('/^[a-f0-9]{64}$/',$raw))return null;
+ $row=db_one($pdo,'SELECT * FROM user_security_tokens WHERE token_hash=? AND purpose=? AND used_at IS NULL AND expires_at>NOW() LIMIT 1',[hash('sha256',$raw),$purpose]);
+ if(!$row)return null;
+ $pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL')->execute([$row['id']]);
+ return $row;
+}
+function security_mail_link(array $config,string $path,string $token): string {
+ $base=rtrim((string)($config['app']['base_url']??''),'/');
+ return $base.'/index.php?page='.$path.'&token='.rawurlencode($token);
+}
