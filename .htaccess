@@ -1,0 +1,8 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+ RewriteEngine On
+ RewriteRule ^(app|config|database|storage)/ - [F,L,NC]
+</IfModule>
+<FilesMatch "^(\.env|config\.php|.*\.log)$">
+ Require all denied
+</FilesMatch>
