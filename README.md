@@ -70,7 +70,7 @@ The installer stops if it detects an existing schools table. Back up your databa
 2. Upload the new repository files without overwriting config/config.php.
 3. Confirm the new database/upgrade-2026-11.sql file is present.
 4. Open /upgrade.php and enter the private setup key.
-5. When it reports success, delete upgrade.php from the server.
+5. When it reports success, delete upgrade.php from the server. The upgrade adds login security tables and the optional two_factor_enabled user column as well as the previously documented modules.
 6. Configure Paystack keys privately in config/config.php and set the Paystack webhook URL to https://YOUR-PLATFORM-HOST/paystack-webhook.php.
 
 The upgrade script only creates the additional module tables. It does not delete or rewrite existing school records.
@@ -97,15 +97,15 @@ The upgrade script only creates the additional module tables. It does not delete
 Included protections: password hashing, session regeneration, CSRF tokens, prepared statements, role checks, tenant-scoped queries, domain verification, MIME/size-checked school logos, upload script blocking, and signed Paystack webhook validation.
 
 Important production work still required before real schools and student data are onboarded:
-- Full end-to-end functional tests on the actual hosting/database configuration, especially tenant escape tests across every new module.
-- Rate limiting, email verification, password reset, MFA for privileged accounts and secure account recovery.
+- Full end-to-end functional tests on the actual hosting/database configuration, especially tenant escape tests across every module. CI includes schema, PHP lint and a tenant resolver smoke test; this is not a substitute for a full security audit.
+- Configure and verify outbound email delivery; reset links and optional email two-step codes use PHP mail() and require a working sender. Email two-step verification is optional and each user enables it under Account security.\n- The current two-step verification is email OTP, not authenticator-app TOTP or hardware-key MFA.\n- Login throttling is per email/IP and applies a temporary 15-minute cooldown after repeated failures.
 - Stronger audit coverage, centralized error monitoring and alerting.
-- File uploads for assignments and student documents, with private storage and access-controlled downloads.
-- CBT exam timing enforcement on the server, question randomization review, autosave, accessibility, anti-cheating policy and load testing. Current CBT is a basic objective-question workflow, not a proctored examination system.
+- Assignment submission attachments support PDF, DOC, DOCX, TXT, JPG, PNG and ZIP up to 10 MB. Files are stored under protected storage/ and served only after tenant, role and ownership checks. Student documents and other file categories are not yet implemented.
+- CBT uses a server-checked duration, periodic answer autosave on answer changes, restored selections and automatic submission at expiry. Browser closure or network loss can still prevent the latest unsent choice from reaching the server; proctoring, question randomization review, accessibility and load testing remain outstanding. Current CBT is a basic objective-question workflow, not a proctored examination system.
 - Result approval workflow, attendance reports, transcript export and signed PDF/report templates.
 - Paystack test/live account configuration, webhook delivery tests, reconciliation and refund handling.
 - Payroll is a register and approval workflow; it does not send bank transfers. Library, transport, hostel and inventory are operational registers, not external integrations.
-- Backups, restore drills, HTTPS, database least-privilege credentials and an independent security review.
+- Automated backups, restore drills, HTTPS, database least-privilege credentials and an independent security review. Back up both the database and private storage directory; test restores before onboarding schools.
 
 Do not enter real student data until these production checks are completed. The application code and PHP syntax CI do not certify the hosting environment or database configuration.
 
