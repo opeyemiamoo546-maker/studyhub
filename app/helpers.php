@@ -2,7 +2,7 @@
 declare(strict_types=1);
 function h(mixed $v): string { return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function redirect(string $to): never { header('Location: '.$to); exit; }
-function url(string $path=''): string { global $config,$tenant; $base=rtrim($config['app']['base_url']??'','/').'/'.ltrim($path,'/'); $host=strtolower(preg_replace('/:\\d+$/','',$_SERVER['HTTP_HOST']??'')??''); $platform=strtolower($config['app']['platform_domain']??''); if($tenant && $platform!=='' && ($host===$platform || $host==='www.'.$platform)){ $base.=str_contains($base,'?')?'&':'?'; $base.='school='.rawurlencode($tenant['slug']); } return $base; }
+function url(string $path=''): string { global $config,$tenant; $base=rtrim($config['app']['base_url']??'','/').'/'.ltrim($path,'/'); if($tenant){$base.=str_contains($base,'?')?'&':'?';$base.='school='.rawurlencode($tenant['slug']);} return $base; }
 function csrf_token(): string { if(empty($_SESSION['_csrf'])) $_SESSION['_csrf']=bin2hex(random_bytes(32)); return $_SESSION['_csrf']; }
 function csrf_field(): string { return '<input type="hidden" name="_csrf" value="'.h(csrf_token()).'">'; }
 function csrf_check(): void { if($_SERVER['REQUEST_METHOD']==='POST' && !hash_equals($_SESSION['_csrf']??'',(string)($_POST['_csrf']??''))) { http_response_code(419); exit('Your session expired. Refresh the page and try again.'); } }
