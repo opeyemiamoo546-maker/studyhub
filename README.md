@@ -126,3 +126,7 @@ Do not enter real student data until these production checks are completed. The 
 ## Hosting notes
 
 A shared PHP host can run the application if it supports PHP 8.2+, PDO MySQL, cURL, sessions, fileinfo, DNS TXT lookups and the required PHP functions. Wildcard subdomains, custom domains, SSL certificates, webhook reachability and scheduled tasks depend on the provider. For a commercial multi-school service, use managed hosting or a VPS with automated backups, monitoring and a supported transactional email service.
+
+## Scheduled backups
+
+Run `php /absolute/path/to/studyhub/scripts/backup.php` from a hosting cron job (daily is a sensible starting point). It writes compressed database snapshots to protected `storage/backups/`, keeps 14 local copies and is CLI-only. Copy backups off-server and test restoring them. The script does not archive uploaded files; back up `uploads/` and `storage/assignments/` separately.
