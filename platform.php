@@ -7,11 +7,23 @@ function school_admin(): array {return require_roles(['school_admin']);}
 function tenant_school(): array {global $pdo; $id=tenant_guard();$s=db_one($pdo,'SELECT * FROM schools WHERE id=? AND status=\'active\'',[$id]);if(!$s){http_response_code(404);exit('School unavailable.');}return $s;}
 if($page==='logout'){logout_user();go('login');}
 if($page==='login'&&$_SERVER['REQUEST_METHOD']==='POST'){
- csrf_check();$email=strtolower(trim((string)($_POST['email']??'')));$pass=(string)($_POST['password']??'');
+ csrf_check();$ip=substr((string)($_SERVER['REMOTE_ADDR']??'unknown'),0,45);$schoolId=$tenant?(int)$tenant['id']:null;
+ if(isset($_SESSION['_2fa_user'])){
+  $pending=(int)$_SESSION['_2fa_user'];$expires=(int)($_SESSION['_2fa_expires']??0);$code=trim((string)($_POST['otp_code']??''));
+  $account=db_one($pdo,'SELECT * FROM users WHERE id=? AND status=\'active\' AND ((school_id IS NULL AND ? IS NULL) OR school_id=?)',[$pending,$schoolId,$schoolId]);
+  if($account&&$expires>=time()&&security_consume_code($pdo,$pending,$code)){unset($_SESSION['_2fa_user'],$_SESSION['_2fa_expires']);login_user($account);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$account['email'],$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$account['id']]);audit($pdo,$account['school_id']===null?null:(int)$account['school_id'],(int)$account['id'],'login_2fa');go('overview');}
+  flash('error','The verification code is invalid or expired. Sign in again to request a new code.');unset($_SESSION['_2fa_user'],$_SESSION['_2fa_expires']);go('login');
+ }
+ $email=strtolower(trim((string)($_POST['email']??'')));$pass=(string)($_POST['password']??'');
+ $attempts=(int)(db_one($pdo,'SELECT COUNT(*) total FROM login_attempts WHERE email=? AND ip_address=? AND attempted_at>DATE_SUB(NOW(),INTERVAL 15 MINUTE) AND ((school_id IS NULL AND ? IS NULL) OR school_id=?)',[$email,$ip,$schoolId,$schoolId])['total']??0);
+ if($attempts>=8){flash('error','Too many sign-in attempts. Please wait 15 minutes before trying again.');go('login');}
  $q=$tenant?'SELECT * FROM users WHERE school_id=? AND email=? AND status=\'active\' LIMIT 1':"SELECT * FROM users WHERE school_id IS NULL AND role='super_admin' AND email=? AND status='active' LIMIT 1";
- $params=$tenant?[(int)$tenant['id'],$email]:[$email];$a=db_one($pdo,$q,$params);
- if($a&&password_verify($pass,$a['password_hash'])&&($a['role']==='super_admin'||(int)$a['school_id']===(int)($tenant['id']??0))){login_user($a);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$a['id']]);audit($pdo,$a['school_id']===null?null:(int)$a['school_id'],(int)$a['id'],'login');go('overview');}
- flash('error','Email or password is incorrect, or this account does not belong to this school.');go('login');
+ $params=$tenant?[$schoolId,$email]:[$email];$a=db_one($pdo,$q,$params);
+ if($a&&password_verify($pass,$a['password_hash'])&&($a['role']==='super_admin'||(int)$a['school_id']===(int)($tenant['id']??0))){
+  if(!empty($a['two_factor_enabled'])){$code=security_issue_code($pdo,(int)$a['id'],$a['school_id']===null?null:(int)$a['school_id']);$sent=security_send_mail($config,$a['email'],'Your SchoolPilot sign-in code',"Your sign-in verification code is: ".$code."\n\nIt expires in 10 minutes. If you did not request this, secure your account.");if(!$sent){flash('error','We could not send your verification code. Contact your platform administrator to check outbound email settings.');go('login');}$_SESSION['_2fa_user']=(int)$a['id'];$_SESSION['_2fa_expires']=time()+600;go('login');}
+  login_user($a);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$email,$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$a['id']]);audit($pdo,$a['school_id']===null?null:(int)$a['school_id'],(int)$a['id'],'login');go('overview');
+ }
+ $pdo->prepare('INSERT INTO login_attempts(school_id,email,ip_address,attempted_at) VALUES(?,?,?,NOW())')->execute([$schoolId,$email,$ip]);flash('error','Email or password is incorrect, or this account does not belong to this school.');go('login');
 }
 if($page==='payment_callback'&&$tenant){
  $u=require_login();$reference=trim((string)($_GET['reference']??''));$secret=(string)($config['payments']['paystack_secret_key']??'');$notice='Payment could not be verified. Contact your school accounts office with your payment reference.';
