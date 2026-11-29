@@ -16,7 +16,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    else{
     $sql=file_get_contents(__DIR__.'/database/production-schema.sql');
     foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
-    $s=$pdo->prepare("INSERT INTO users(school_id,full_name,email,password_hash,role,status) VALUES(NULL,?,?,?,'super_admin','active')");
+    $s=$pdo->prepare("INSERT INTO users(school_id,full_name,email,password_hash,role,status,email_verified_at) VALUES(NULL,?,?,?,'super_admin','active',NOW())");
     $s->execute([trim($_POST['name']??'Platform Owner'),strtolower(trim($_POST['email'])),password_hash($_POST['password'],PASSWORD_DEFAULT)]);
     file_put_contents(__DIR__.'/storage/installed.lock',date(DATE_ATOM));
     $done=true;$message='Installation completed. Delete install.php now, then sign in to your Super Admin account.';
