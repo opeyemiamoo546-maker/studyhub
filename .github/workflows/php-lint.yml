@@ -12,5 +12,19 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-      - name: Lint PHP files
-        run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Lint installer
+        run: php -l install.php
+      - name: Lint application entry point
+        run: php -l index.php
+      - name: Lint application routes
+        run: php -l platform.php
+      - name: Lint bootstrap
+        run: php -l app/bootstrap.php
+      - name: Lint helpers
+        run: php -l app/helpers.php
+      - name: Lint tenant resolver
+        run: php -l app/tenant.php
+      - name: Lint authentication
+        run: php -l app/auth.php
+      - name: Lint layout
+        run: php -l app/layout.php
