@@ -46,4 +46,6 @@ jobs:
           DB_NAME: schoolpilot_ci
           DB_USER: root
           DB_PASS: schoolpilot_test
-        run: php tests/schema-smoke.php
+        run: |
+          php tests/schema-smoke.php
+          php tests/tenant-isolation-smoke.php
