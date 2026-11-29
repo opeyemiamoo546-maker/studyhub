@@ -74,3 +74,4 @@ A normal shared PHP host can run the PHP/MySQL application if it supports PHP 8.
 
 
 
+
