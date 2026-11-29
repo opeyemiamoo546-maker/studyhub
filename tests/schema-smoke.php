@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-$dsn='mysql:host='.getenv('DB_HOST').';dbname='.getenv('DB_NAME').';charset=utf8mb4';
+require dirname(__DIR__).'/app/helpers.php';\nrequire dirname(__DIR__).'/app/security.php';\n$dsn='mysql:host='.getenv('DB_HOST').';dbname='.getenv('DB_NAME').';charset=utf8mb4';
 $pdo=new PDO($dsn,getenv('DB_USER'),getenv('DB_PASS'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 foreach(['database/production-schema.sql','database/upgrade-2026-11.sql'] as $file){
  $sql=file_get_contents(dirname(__DIR__).'/'.$file);
