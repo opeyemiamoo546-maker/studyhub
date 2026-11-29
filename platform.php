@@ -14,7 +14,7 @@ if($page==='login'&&$_SERVER['REQUEST_METHOD']==='POST'){
  flash('error','Email or password is incorrect, or this account does not belong to this school.');go('login');
 }
 if($_SERVER['REQUEST_METHOD']==='POST'&&$page!=='login'){
- $u=require_login();require_post();$sid=$u['school_id']===null?null:(int)$u['school_id'];$act=(string)($_POST['action']??'');
+ $u=require_login();require_post();if(!in_array($u['role'],['super_admin','school_admin'],true)){http_response_code(403);exit('This role cannot perform administrative changes.');}$sid=$u['school_id']===null?null:(int)$u['school_id'];$act=(string)($_POST['action']??'');
  try{
  if($act==='school_create'&&$u['role']==='super_admin'){
   $name=trim((string)$_POST['name']);$slug=slugify(trim((string)$_POST['slug'])?:$name);$email=strtolower(trim((string)$_POST['admin_email']));
@@ -49,7 +49,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&$page!=='login'){
  }elseif($act==='class_add'&&$sid){$pdo->prepare('INSERT INTO classes(school_id,name,level_name,arm,capacity) VALUES(?,?,?,?,?)')->execute([$sid,trim((string)$_POST['name']),trim((string)$_POST['level']),trim((string)$_POST['arm'],),$_POST['capacity']?:null]);flash('success','Class added.');
  }elseif($act==='subject_add'&&$sid){$pdo->prepare('INSERT INTO subjects(school_id,name,code) VALUES(?,?,?)')->execute([$sid,trim((string)$_POST['name']),trim((string)$_POST['code'])]);flash('success','Subject added.');
  }elseif($act==='staff_add'&&$sid){
-  if(strlen((string)$_POST['password'])<12||!filter_var($_POST['email'],FILTER_VALIDATE_EMAIL))throw new RuntimeException('Use a valid email and a temporary password of at least 12 characters.');
+  if(!in_array($_POST['role']??'', ['teacher','accountant','librarian'], true))throw new RuntimeException('Choose an allowed staff role.');if(strlen((string)$_POST['password'])<12||!filter_var($_POST['email'],FILTER_VALIDATE_EMAIL))throw new RuntimeException('Use a valid email and a temporary password of at least 12 characters.');
   $pdo->beginTransaction();$pdo->prepare('INSERT INTO users(school_id,full_name,email,password_hash,role,phone) VALUES(?,?,?,?,?,?)')->execute([$sid,trim((string)$_POST['name']),strtolower(trim((string)$_POST['email'])),password_hash((string)$_POST['password'],PASSWORD_DEFAULT),$_POST['role'],trim((string)$_POST['phone'])]);$uid=(int)$pdo->lastInsertId();$pdo->prepare('INSERT INTO staff_profiles(school_id,user_id,staff_no,department,job_title) VALUES(?,?,?,?,?)')->execute([$sid,$uid,trim((string)$_POST['staff_no']),trim((string)$_POST['department']),trim((string)$_POST['job_title'])]);$pdo->commit();flash('success','Staff account created. Share its temporary password privately.');
  }elseif($act==='attendance_save'&&$sid){
   $pdo->beginTransaction();foreach(($_POST['attendance']??[]) as $student=>$status){$st=db_one($pdo,'SELECT id,class_id FROM students WHERE id=? AND school_id=?',[(int)$student,$sid]);if(!$st)continue;$pdo->prepare('INSERT INTO attendance(school_id,student_id,class_id,attendance_date,status,marked_by) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE status=VALUES(status),marked_by=VALUES(marked_by)')->execute([$sid,$st['id'],$st['class_id'],$_POST['date'],in_array($status,['present','absent','late','excused'],true)?$status:'present',(int)$u['id']]);}$pdo->commit();flash('success','Attendance saved.');
