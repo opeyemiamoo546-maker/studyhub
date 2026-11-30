@@ -46,6 +46,14 @@ function render_header(string $title, ?array $school = null): void {
         $items = ['MY WORKSPACE' => [['portal','My portal'],['payroll','Payroll']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     }
     $initial = strtoupper(substr((string)($user['name'] ?? 'A'), 0, 1));
+
+    if ($role === 'super_admin' && $page === 'super_dashboard') {
+        ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=h($title)?> · ACEDRA</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="<?=h(url('assets/css/platform.css?v=20261201-superdash'))?>"></head><body class="super-dashboard"><aside class="sd-sidebar"><a class="sd-brand" href="<?=h(url('/super/dashboard'))?>"><span class="sd-brand-mark">A.</span><span class="sd-brand-copy"><b>ACEDRA</b><small>PLATFORM CONTROL</small></span></a><div class="sd-side-label">WORKSPACE</div><nav class="sd-nav"><a class="active" href="<?=h(url('/super/dashboard'))?>"><span class="sd-nav-icon">⌂</span><span class="sd-nav-label">Dashboard</span></a><a href="<?=h(url('index.php?page=schools'))?>"><span class="sd-nav-icon">▦</span><span class="sd-nav-label">Schools</span></a><a href="<?=h(url('index.php?page=domains'))?>"><span class="sd-nav-icon">◎</span><span class="sd-nav-label">Domains</span></a><a href="<?=h(url('index.php?page=migration_requests'))?>"><span class="sd-nav-icon">⇧</span><span class="sd-nav-label">Migration requests</span></a><a href="<?=h(url('index.php?page=security'))?>"><span class="sd-nav-icon">⚙</span><span class="sd-nav-label">Account security</span></a></nav><div class="sd-side-bottom"><div class="sd-profile"><span class="sd-profile-avatar"><?=h($initial)?></span><span><b><?=h($user['name'])?></b><small>Super Admin</small></span></div><a class="sd-nav" href="<?=h(url('index.php?page=logout'))?>"><span class="sd-nav-icon">↗</span><span class="sd-nav-label">Sign out</span></a></div><button class="sd-collapse" id="sdCollapse" aria-label="Collapse sidebar">‹</button></aside><main class="main"><header class="sd-topbar"><label class="sd-search"><span>⌕</span><input id="sdSearch" type="search" placeholder="Search school, student..."></label><span class="sd-top-spacer"></span><div class="sd-top-actions"><div class="sd-notice-wrap"><button class="sd-icon-btn sd-bell" id="sdBell" aria-label="Notifications">♧<i class="sd-notice-dot"></i></button><div class="sd-notice-menu"><b>Platform notifications</b><?php foreach(($GLOBALS['acedra_super_notices']??[]) as $notice):?><p><strong><?=h($notice['title'])?></strong><br><?=h($notice['body'])?></p><?php endforeach;?><?php if(empty($GLOBALS['acedra_super_notices'])):?><p>No new platform alerts.</p><?php endif;?></div></div><button class="sd-icon-btn" id="sdTheme" aria-label="Toggle theme">◐</button><div class="sd-admin"><span class="sd-avatar"><?=h($initial)?></span><span class="sd-admin-meta"><b><?=h($user['name'])?></b><small><span class="sd-role-pill">Super Admin</span></small></span></div></div></header><section class="content">
+        <?php if ($flash): ?><div class="flash <?=h($flash['type'])?>"><?=h($flash['message'])?></div><?php endif;
+        return;
+    }
+
     ?><!doctype html>
 <html lang="en">
 <head>
@@ -99,6 +107,8 @@ function render_header(string $title, ?array $school = null): void {
 }
 
 function render_footer(): void {
+    if ((string)($_GET['page'] ?? '') === 'super_dashboard' || rtrim((string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: ''), '/') === '/super/dashboard') { ?>
+</section><footer class="app-footer"><span>© <?=date('Y')?> ACEDRA</span><span>ACEDRA by Schmansym · Run Your School. Prepare For WAEC &amp; NECO.</span></footer><nav class="mobile-bottom-nav"><a class="active" href="<?=h(url('/super/dashboard'))?>"><span>⌂</span><small>Home</small></a><a href="<?=h(url('index.php?page=schools'))?>"><span>▦</span><small>Schools</small></a><a href="<?=h(url('index.php?page=domains'))?>"><span>◎</span><small>Domains</small></a><a href="<?=h(url('index.php?page=security'))?>"><span>⚙</span><small>Settings</small></a></nav></main></div><script src="<?=h(url('assets/js/platform.js?v=20261201-superdash'))?>"></script></body></html><?php return; }
     $platformBrand = (string)($GLOBALS['config']['app']['name'] ?? 'ACEDRA');
     ?></section>
 <?php if (current_user()): ?>
