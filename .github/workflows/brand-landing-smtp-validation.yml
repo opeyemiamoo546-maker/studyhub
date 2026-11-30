@@ -1,0 +1,48 @@
+name: Brand, landing and SMTP validation
+on:
+  push:
+    branches:
+      - feat/unique-brand-premium-landing-smtp-diagnostics
+  workflow_dispatch:
+jobs:
+  validate-and-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Lint PHP files
+        run: |
+          find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Package changed deployment files
+        run: |
+          mkdir -p release/app release/assets/css release/assets/js release/config
+          cp platform.php release/
+          cp app/layout.php app/security.php release/app/
+          cp assets/css/platform.css release/assets/css/
+          cp assets/js/platform.js release/assets/js/
+          cp config/config.example.php release/config/
+          cat > release/UPLOAD-NOTES.txt <<'EOF'
+          BRAND, PREMIUM LANDING PAGE AND SMTP DIAGNOSTICS PATCH
+          
+          Upload these files into the existing htdocs folder, preserving paths:
+          - platform.php
+          - app/layout.php
+          - app/security.php
+          - assets/css/platform.css
+          - assets/js/platform.js
+          - config/config.example.php (reference template only)
+          
+          Do NOT overwrite config/config.php. It contains private database and SMTP credentials.
+          To change the platform name, edit app.name and mail.from_name in your private config/config.php.
+          SMTP on InfinityFree must use port 587 with STARTTLS (tls).
+          Super Admin > Account security now has an SMTP test panel that shows the exact failure reason.
+          EOF
+          cd release && zip -r ../brand-landing-smtp-patch.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brand-landing-smtp-patch
+          path: brand-landing-smtp-patch.zip
+          retention-days: 14
