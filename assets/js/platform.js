@@ -191,3 +191,6 @@ if(roomForm){
  roomForm.addEventListener('submit',()=>{cacheAnswers();try{localStorage.removeItem(roomKey)}catch(e){}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cacheAnswers()});
 }
+
+
+document.querySelectorAll('[data-copy-code]').forEach(button=>button.addEventListener('click',async()=>{const code=button.dataset.copyCode||'';try{await navigator.clipboard.writeText(code);button.textContent='Copied';}catch(e){button.textContent=code;}}));
