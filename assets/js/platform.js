@@ -10,6 +10,7 @@ if(menu&&side){
 document.querySelectorAll('[data-confirm]').forEach(el=>el.addEventListener('click',e=>{if(!confirm(el.dataset.confirm||'Are you sure?'))e.preventDefault()}));
 document.querySelectorAll('[data-search]').forEach(input=>input.addEventListener('input',()=>{const target=document.querySelector(input.dataset.search);if(!target)return;const q=input.value.toLowerCase();target.querySelectorAll('tbody tr').forEach(row=>row.hidden=!row.innerText.toLowerCase().includes(q))}));
 document.querySelectorAll('.animate').forEach((el,i)=>{el.style.animationDelay=Math.min(i*45,300)+'ms'});
+document.querySelectorAll('[data-question-target]').forEach(button=>button.addEventListener('click',()=>{const target=document.getElementById('cbt-question-'+button.dataset.questionTarget);if(target)target.scrollIntoView({behavior:'smooth',block:'start'})}));
 const exam=document.getElementById('cbtExamForm'),timer=document.getElementById('cbtTimer');
 if(exam&&timer){
  const deadline=Number(timer.dataset.deadline||0)*1000;let saving=false,submitting=false,saveTimer=null;
