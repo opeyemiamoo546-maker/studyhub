@@ -1,6 +1,12 @@
 (()=>{'use strict';
 const menu=document.getElementById('menuBtn'),side=document.querySelector('.sidebar');
-if(menu&&side)menu.addEventListener('click',()=>side.classList.toggle('open'));
+const closeMenu=()=>{if(!menu||!side)return;side.classList.remove('open');menu.setAttribute('aria-expanded','false')};
+if(menu&&side){
+ menu.addEventListener('click',()=>{const open=side.classList.toggle('open');menu.setAttribute('aria-expanded',open?'true':'false')});
+ side.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
+ document.addEventListener('click',event=>{if(side.classList.contains('open')&&!side.contains(event.target)&&!menu.contains(event.target))closeMenu()});
+}
 document.querySelectorAll('[data-confirm]').forEach(el=>el.addEventListener('click',e=>{if(!confirm(el.dataset.confirm||'Are you sure?'))e.preventDefault()}));
 document.querySelectorAll('[data-search]').forEach(input=>input.addEventListener('input',()=>{const target=document.querySelector(input.dataset.search);if(!target)return;const q=input.value.toLowerCase();target.querySelectorAll('tbody tr').forEach(row=>row.hidden=!row.innerText.toLowerCase().includes(q))}));
 document.querySelectorAll('.animate').forEach((el,i)=>{el.style.animationDelay=Math.min(i*45,300)+'ms'});
