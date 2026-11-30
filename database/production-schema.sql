@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS cbt_exam_rooms (
  subject_id BIGINT UNSIGNED NOT NULL, created_by BIGINT UNSIGNED NOT NULL, title VARCHAR(180) NOT NULL,
  exam_code VARCHAR(16) NOT NULL, duration_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 60,
  question_count SMALLINT UNSIGNED NOT NULL DEFAULT 40, status ENUM('waiting','started','ended') NOT NULL DEFAULT 'waiting',
- started_at DATETIME NULL, ends_at DATETIME NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ started_at DATETIME NULL, ends_at DATETIME NULL, instant_results TINYINT(1) NOT NULL DEFAULT 0, results_released_at DATETIME NULL, ended_at DATETIME NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  UNIQUE KEY uq_exam_code_school(school_id,exam_code), INDEX idx_room_status(school_id,status),
  FOREIGN KEY(school_id) REFERENCES schools(id) ON DELETE CASCADE,
  FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE SET NULL,
