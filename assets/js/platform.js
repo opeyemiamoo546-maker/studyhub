@@ -162,3 +162,13 @@ if(practiceForm&&practiceTimer){
  const status=document.createElement('p');status.id='practiceSaveStatus';status.className='muted';status.textContent='Answers save automatically';practiceForm.prepend(status);
  tick();
 }
+
+
+/* Exact-eight subject selection guard for ACEDRA Practice Centre. */
+const practiceSubjectForm=document.getElementById('practiceSubjectForm');
+if(practiceSubjectForm){
+ const boxes=[...practiceSubjectForm.querySelectorAll('input[name="subject_ids[]"]')],counter=document.getElementById('practiceSubjectCount'),start=document.getElementById('practiceStartButton');
+ const update=()=>{const count=boxes.filter(box=>box.checked).length;if(counter)counter.textContent=count+'/8 selected';if(start)start.disabled=count!==8;if(counter){counter.classList.toggle('pill',true);counter.setAttribute('aria-live','polite');counter.title=count>8?'Select no more than eight subjects':''}};
+ boxes.forEach(box=>box.addEventListener('change',update));update();
+ practiceSubjectForm.addEventListener('submit',event=>{const count=boxes.filter(box=>box.checked).length;if(count!==8){event.preventDefault();if(counter)counter.textContent='Please select exactly 8 subjects ('+count+'/8)'}});
+}
