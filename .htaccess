@@ -1,6 +1,8 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
  RewriteEngine On
+ # ACEDRA Super Admin dashboard
+ RewriteRule ^super/dashboard/?$ index.php?page=super_dashboard [QSA,L,NC]
  # ACEDRA fallback school URL: /s/{slug}
  RewriteRule ^s/([a-z0-9-]{2,100})/?$ index.php?school=$1 [QSA,L,NC]
  RewriteRule ^(app|config|database|storage)/ - [F,L,NC]
