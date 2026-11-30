@@ -17,7 +17,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $pdo=new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['name'].';charset=utf8mb4',$config['db']['user'],$config['db']['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
   $versionFile=__DIR__.'/storage/schema-version.txt';
   $schemaVersion=is_file($versionFile)?trim((string)file_get_contents($versionFile)):'';
-  if(!in_array($schemaVersion,['2026-11-modules','2026-12-website-studio','2027-01-cbt-randomization','2027-02-objective-practice'],true)){
+  if(!in_array($schemaVersion,['2026-11-modules','2026-12-website-studio','2027-01-cbt-randomization','2027-02-objective-practice','2027-03-live-room-controls'],true)){
    $sql=file_get_contents(__DIR__.'/database/upgrade-2026-11.sql');
    foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
   }
