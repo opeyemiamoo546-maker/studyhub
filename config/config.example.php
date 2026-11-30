@@ -4,7 +4,7 @@ declare(strict_types=1);
 return [
  'db'=>['host'=>'localhost','name'=>'acedra','user'=>'root','pass'=>'','charset'=>'utf8mb4'],
  'app'=>[
-  'name'=>'ACEDRA','base_url'=>'http://localhost/studyhub','platform_domain'=>'acedra.example.com',
+  'name'=>'ACEDRA','base_url'=>'http://localhost/studyhub','platform_domain'=>'schmansym.gt.tc',
   'setup_key'=>'REPLACE-WITH-A-LONG-RANDOM-ONE-TIME-SETUP-KEY',
   'timezone'=>'Africa/Lagos','session_name'=>'ACEDRASESSID','debug'=>false
  ],
