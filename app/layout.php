@@ -37,7 +37,7 @@ function render_header(string $title, ?array $school = null): void {
     } elseif ($role === 'student') {
         $items = ['MY LEARNING' => [['portal','My portal'],['assignments','Assignments'],['practice','Practice Centre'],['exam-room','Live Exam Room'],['cbt','CBT exams'],['timetable','Timetable'],['report','Report card']], 'SCHOOL LIFE' => [['fees','Fees'],['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'parent') {
-        $items = ['FAMILY' => [['portal','My portal'],['report','Report cards'],['fees','Fees']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
+        $items = ['FAMILY' => [['portal','My portal'],['report','Report cards'],['attendance','Attendance'],['fees','Fees']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'accountant') {
         $items = ['FINANCE' => [['portal','Finance overview'],['fees','Fees & payments'],['payroll','Payroll']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'librarian') {
