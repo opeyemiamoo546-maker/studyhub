@@ -15,7 +15,7 @@ function sp_site_safe_link(string $value,string $fallback=''):string{
  $value=trim(strip_tags($value));
  if($value==='')return $fallback;
  if(str_starts_with($value,'#'))return preg_match('/^#[A-Za-z0-9_-]+$/',$value)?$value:$fallback;
- if(str_starts_with($value,'/')&&!str_starts_with($value,'//'))return preg_match('#^/[A-Za-z0-9_./?=&%#-]*$#',$value)?$value:$fallback;
+ if(str_starts_with($value,'/')&&!str_starts_with($value,'//'))return preg_match('#^/[A-Za-z0-9_./?=&%-]*$#',$value)?$value:$fallback;
  if(preg_match('/^index\\.php(?:\\?[A-Za-z0-9_=&%.-]*)?$/',$value))return $value;
  if(!filter_var($value,FILTER_VALIDATE_URL))return $fallback;
  $scheme=strtolower((string)parse_url($value,PHP_URL_SCHEME));
@@ -38,14 +38,14 @@ function sp_site_clean(array $in,array $s):array{
   $slug=preg_replace('/[^a-z0-9-]/','',strtolower((string)($p['slug']??'')));
   if(!$slug||isset($seen[$slug]))continue;
   $seen[$slug]=true;$q=[];
-  foreach(['label'=>50,'hero_kicker'=>100,'hero_title'=>160,'hero_body'=>600,'hero_cta'=>60] as $k=>$n)$q[$k]=mb_substr(strip_tags((string)($p[$k]??'')),$n);
+  foreach(['label'=>50,'hero_kicker'=>100,'hero_title'=>160,'hero_body'=>600,'hero_cta'=>60] as $k=>$n)$q[$k]=mb_substr(strip_tags((string)($p[$k]??'')),0,$n);
   $q['slug']=$slug;
   $q['hero_cta_url']=sp_site_safe_link((string)($p['hero_cta_url']??''),(string)($d['pages'][0]['hero_cta_url']??'#welcome'));
   $q['hero_image']=sp_site_safe_image((string)($p['hero_image']??''));
   $q['sections']=[];
   foreach(array_slice(is_array($p['sections']??null)?$p['sections']:[],0,16) as $z){
    if(!is_array($z))continue;$x=[];
-   foreach(['eyebrow'=>80,'title'=>160,'body'=>800] as $k=>$n)$x[$k]=mb_substr(strip_tags((string)($z[$k]??'')),$n);
+   foreach(['eyebrow'=>80,'title'=>160,'body'=>800] as $k=>$n)$x[$k]=mb_substr(strip_tags((string)($z[$k]??'')),0,$n);
    $x['type']=in_array($z['type']??'',['intro','features','quote','cta','gallery','contact'],true)?$z['type']:'intro';
    $x['image']=sp_site_safe_image((string)($z['image']??''));
    $q['sections'][]=$x;
