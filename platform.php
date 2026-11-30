@@ -4,7 +4,7 @@ require __DIR__.'/app/bootstrap.php';require __DIR__.'/app/layout.php';require _
 $requestPath=parse_url((string)($_SERVER['REQUEST_URI']??''),PHP_URL_PATH)?:'';
 $page=(string)($_GET['page']??(rtrim($requestPath,'/')==='/super/dashboard'?'super_dashboard':'home'));
 $appName=trim((string)($config['app']['name']??'Your Brand Name'))?:'Your Brand Name';
-function go(string $p): never {redirect(url('index.php?page='.$p));}
+function go(string $p): never { $activeUser=current_user(); if($p==='overview'&&($activeUser['role']??'')==='super_admin')redirect(url('/super/dashboard')); redirect(url('index.php?page='.$p)); }
 function school_admin(): array {return require_roles(['school_admin']);}
 
 function schoolpilot_http_domain_check(string $domain,string $token): bool {
