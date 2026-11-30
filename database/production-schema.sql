@@ -141,3 +141,19 @@ CREATE TABLE IF NOT EXISTS school_migration_requests (
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  INDEX idx_migration_status(status,created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ACEDRA student class transfer history
+CREATE TABLE IF NOT EXISTS student_transfers (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,school_id BIGINT UNSIGNED NOT NULL,student_id BIGINT UNSIGNED NULL,
+ student_name VARCHAR(180) NOT NULL,admission_no VARCHAR(60) NOT NULL,from_class_id BIGINT UNSIGNED NULL,
+ from_class_name VARCHAR(80) NOT NULL,to_class_id BIGINT UNSIGNED NULL,to_class_name VARCHAR(80) NOT NULL,
+ academic_session_id BIGINT UNSIGNED NULL,session_name VARCHAR(30) NULL,transfer_date DATE NOT NULL,
+ reason VARCHAR(180) NOT NULL,notes TEXT NULL,transferred_by BIGINT UNSIGNED NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_student_transfer_school_date(school_id,transfer_date),INDEX idx_student_transfer_student(school_id,student_id),
+ CONSTRAINT fk_student_transfer_school FOREIGN KEY(school_id) REFERENCES schools(id) ON DELETE CASCADE,
+ CONSTRAINT fk_student_transfer_student FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE SET NULL,
+ CONSTRAINT fk_student_transfer_from_class FOREIGN KEY(from_class_id) REFERENCES classes(id) ON DELETE SET NULL,
+ CONSTRAINT fk_student_transfer_to_class FOREIGN KEY(to_class_id) REFERENCES classes(id) ON DELETE SET NULL,
+ CONSTRAINT fk_student_transfer_session FOREIGN KEY(academic_session_id) REFERENCES academic_sessions(id) ON DELETE SET NULL,
+ CONSTRAINT fk_student_transfer_user FOREIGN KEY(transferred_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
