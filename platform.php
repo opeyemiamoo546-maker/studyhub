@@ -219,7 +219,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&!in_array($page,['login','forgot_passwor
    $previous=db_one($pdo,'SELECT status FROM attendance WHERE student_id=? AND school_id=? AND attendance_date=? LIMIT 1',[$studentId,$sid,$date]);
    $pdo->prepare('INSERT INTO attendance(school_id,student_id,class_id,attendance_date,status,marked_by) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE status=VALUES(status),marked_by=VALUES(marked_by)')->execute([$sid,$studentId,$classId,$date,$validStatus,(int)$u['id']]);$savedCount++;
    if($validStatus==='absent'&&($previous['status']??null)!=='absent'){
-    $absenceAlerts[]=['student_id'=>$studentId,'student_name'=>$st['first_name'].' '.$st['last_name'],'class_name'=>$classRow['name'],'guardians'=>db_all($pdo,"SELECT DISTINCT g.id guardian_id,g.full_name,g.email guardian_email,g.user_id,u.email user_email FROM student_guardians sg JOIN guardians g ON g.id=sg.guardian_id AND g.school_id=? LEFT JOIN users u ON u.id=g.user_id AND u.school_id=g.school_id AND u.role='parent' AND u.status='active' WHERE sg.student_id=? AND g.school_id=? AND (g.email IS NOT NULL AND g.email<>'' OR u.id IS NOT NULL)",[$sid,$studentId,$sid])];
+    $absenceAlerts[]=['student_id'=>$studentId,'student_name'=>$st['first_name'].' '.$st['last_name'],'class_name'=>$classRow['name'],'guardians'=>db_all($pdo,"SELECT DISTINCT g.id guardian_id,g.full_name,g.email guardian_email,u.id user_id,u.email user_email FROM student_guardians sg JOIN guardians g ON g.id=sg.guardian_id AND g.school_id=? LEFT JOIN users u ON u.id=g.user_id AND u.school_id=g.school_id AND u.role='parent' AND u.status='active' WHERE sg.student_id=? AND g.school_id=? AND (g.email IS NOT NULL AND g.email<>'' OR u.id IS NOT NULL)",[$sid,$studentId,$sid])];
    }
   }
   $pdo->commit();
@@ -236,7 +236,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&!in_array($page,['login','forgot_passwor
     if($email!==''&&function_exists('security_send_mail')&&security_send_mail($config,$email,$title,$body))$emailsSent++;
    }
   }
-  $alertCount=count($absenceAlerts);$message='Attendance saved for '.$savedCount.' student record(s). '.$alertCount.' new absence alert(s) generated for linked guardians.';
+  $alertCount=count($absenceAlerts);$message='Attendance saved for '.$savedCount.' student record(s). '.$alertCount.' student(s) newly marked absent; '.$parentNotices.' in-app parent notification(s) sent.';
   if($emailsSent)$message.=' '.$emailsSent.' email notification(s) sent.';
   flash('success',$message);
 
