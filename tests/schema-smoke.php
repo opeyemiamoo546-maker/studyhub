@@ -12,6 +12,7 @@ $expected=['schools','users','students','academic_sessions','admission_applicati
 foreach($expected as $table){$found=$pdo->query("SHOW TABLES LIKE ".$pdo->quote($table))->fetchColumn();if(!$found)throw new RuntimeException('Missing schema table: '.$table);}
 $column=$pdo->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'")->fetchColumn();if(!$column)throw new RuntimeException('Missing users.two_factor_enabled');
 $verified=$pdo->query("SHOW COLUMNS FROM users LIKE 'email_verified_at'")->fetchColumn();if(!$verified)throw new RuntimeException('Missing users.email_verified_at');
+if(!$pdo->query("SHOW COLUMNS FROM classes LIKE 'class_teacher_id'")->fetchColumn())throw new RuntimeException('Missing classes.class_teacher_id');
 foreach(['topic','image_url','source_year','source_label','source_url'] as $field){if(!$pdo->query("SHOW COLUMNS FROM cbt_questions LIKE ".$pdo->quote($field))->fetchColumn())throw new RuntimeException('Missing cbt_questions.'.$field);}
 $pdo->beginTransaction();
 try{
