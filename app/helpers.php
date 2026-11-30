@@ -15,7 +15,6 @@ function url(string $path=''): string {
  $pathPart=$prefix.'/'.ltrim($path,'/');
  if(!$tenant) return $pathPart;
  $platform=strtolower((string)($config['app']['platform_domain']??''));
- $platformRoot=($platform!==''&&($requestHost===$platform||$requestHost==='www.'.$platform))||in_array($requestHost,['localhost','127.0.0.1','::1'],true);
  $platformSubdomain=($platform!==''&&str_ends_with($requestHost,'.'.$platform));
  $verifiedCustom=db_one($pdo,'SELECT id FROM school_domains WHERE school_id=? AND domain=? AND verified_at IS NOT NULL',[(int)$tenant['id'],$requestHost])!==null;
  if($platformSubdomain||$verifiedCustom) return $pathPart;
