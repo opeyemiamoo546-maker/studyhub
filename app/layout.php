@@ -13,7 +13,7 @@ function render_header(string $title, ?array $school = null): void {
 
     if ($role === 'super_admin') {
         $items = [
-            'PLATFORM' => [['overview','Overview'],['schools','Schools'],['domains','Domains']],
+            'PLATFORM' => [['overview','Overview'],['schools','Schools'],['domains','Domains'],['migration_requests','Migration requests']],
             'ACCOUNT' => [['security','Account security']]
         ];
     } elseif ($role === 'school_admin') {
