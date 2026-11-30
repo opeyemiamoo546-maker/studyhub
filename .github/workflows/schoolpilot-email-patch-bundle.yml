@@ -1,0 +1,41 @@
+name: SchoolPilot email onboarding patch bundle
+on:
+  push:
+    branches:
+      - fix/schoolpilot-smtp-school-admin-verification
+  workflow_dispatch:
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create deployment patch bundle
+        run: |
+          mkdir -p schoolpilot-email-onboarding
+          cp platform.php schoolpilot-email-onboarding/
+          mkdir -p schoolpilot-email-onboarding/app schoolpilot-email-onboarding/config
+          cp app/security.php schoolpilot-email-onboarding/app/
+          cp config/config.example.php schoolpilot-email-onboarding/config/
+          cp README.md schoolpilot-email-onboarding/
+          cat > schoolpilot-email-onboarding/UPLOAD-NOTES.txt <<'EOF'
+          SCHOOLPILOT SMTP + SCHOOL ADMIN EMAIL VERIFICATION PATCH
+
+          Upload and replace these files in your existing htdocs:
+          - platform.php
+          - app/security.php
+          - config/config.example.php
+          - README.md
+
+          IMPORTANT:
+          - Never overwrite or upload config/config.php from GitHub.
+          - Manually add the SMTP keys shown in config/config.example.php to the existing private config/config.php.
+          - Configure SMTP on port 587 with STARTTLS (tls) for InfinityFree.
+          - No database migration is required for this patch.
+          EOF
+          cd schoolpilot-email-onboarding
+          zip -r ../schoolpilot-email-onboarding-patch.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schoolpilot-email-onboarding-patch
+          path: schoolpilot-email-onboarding-patch.zip
+          retention-days: 14
