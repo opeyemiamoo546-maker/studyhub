@@ -58,10 +58,11 @@ SchoolPilot is a PHP 8.2+ / MySQL multi-tenant school management platform. One h
 4. Set app.base_url to the canonical platform URL.
 5. Set app.platform_domain to the root domain used for school subdomains.
 6. Set app.setup_key to a unique random value of at least 24 characters.
-7. Set payments.paystack_secret_key and payments.paystack_public_key in the private config file when Paystack is enabled. Never commit config/config.php or live keys.
-8. Upload the repository to a PHP 8.2+ web root with PDO MySQL and cURL enabled.
-9. Open /install.php, enter the setup key and create the first Super Admin account.
-10. Delete install.php from the server after successful installation.
+7. Configure the private mail settings in config/config.php: verified sender address, SMTP host, port, encryption, username and password. Port 587 with STARTTLS is a common provider setting. Never commit SMTP credentials or config/config.php.
+8. Set payments.paystack_secret_key and payments.paystack_public_key in the private config file when Paystack is enabled. Never commit config/config.php or live keys.
+9. Upload the repository to a PHP 8.2+ web root with PDO MySQL and outbound SMTP connectivity enabled.
+10. Open /install.php, enter the setup key and create the first Super Admin account.
+11. Delete install.php from the server after successful installation.
 
 The installer stops if it detects an existing schools table. Back up your database before any schema changes.
 
@@ -75,7 +76,7 @@ The installer stops if it detects an existing schools table. Back up your databa
 6. When it reports success, delete upgrade.php from the server. The upgrade adds login security tables and the optional two_factor_enabled user column as well as the previously documented modules.
 6. Configure Paystack keys privately in config/config.php and set the Paystack webhook URL to https://YOUR-PLATFORM-HOST/paystack-webhook.php.
 
-The upgrade script only creates the additional module tables. It does not delete or rewrite existing school records.
+The upgrade script only creates the additional module tables. It does not delete or rewrite existing school records. Existing config/config.php files are intentionally preserved during upgrades; add the SMTP fields from config/config.example.php to the private server config manually.
 
 ## School websites and domains
 
@@ -100,7 +101,7 @@ Included protections: password hashing, session regeneration, CSRF tokens, prepa
 
 Important production work still required before real schools and student data are onboarded:
 - Full end-to-end functional tests on the actual hosting/database configuration, especially tenant escape tests across every module. CI includes schema, PHP lint and a tenant resolver smoke test; this is not a substitute for a full security audit.
-- Configure and verify outbound email delivery; reset links and optional email two-step codes use PHP mail() and require a working sender. Email two-step verification is optional and each user enables it under Account security.\n- The current two-step verification is email OTP, not authenticator-app TOTP or hardware-key MFA.\n- Login throttling is per email/IP and applies a temporary 15-minute cooldown after repeated failures.
+- Outbound email uses SMTP when mail.smtp_host is configured, with PHP mail() as a fallback. Newly created school administrators receive a 24-hour email verification link automatically. Super Admin can resend it from the Schools page. Passwords are never sent by email. Email two-step verification is optional and each user enables it under Account security.\n- The current two-step verification is email OTP, not authenticator-app TOTP or hardware-key MFA.\n- Login throttling is per email/IP and applies a temporary 15-minute cooldown after repeated failures.
 - Stronger audit coverage, centralized error monitoring and alerting.
 - Assignment submission attachments support PDF, DOC, DOCX, TXT, JPG, PNG and ZIP up to 10 MB. Files are stored under protected storage/ and served only after tenant, role and ownership checks. Student documents and other file categories are not yet implemented.
 - CBT uses a server-checked duration, periodic answer autosave on answer changes, restored selections and automatic submission at expiry. Browser closure or network loss can still prevent the latest unsent choice from reaching the server; proctoring, question randomization review, accessibility and load testing remain outstanding. Current CBT is a basic objective-question workflow, not a proctored examination system.
