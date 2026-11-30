@@ -11,8 +11,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(strlen($expected)<24||!hash_equals($expected,$provided))$message='Invalid setup key.';
  else try{
   $pdo=new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['name'].';charset=utf8mb4',$config['db']['user'],$config['db']['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-  $sql=file_get_contents(__DIR__.'/database/upgrade-2026-11.sql');
-  foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
+  $versionFile=__DIR__.'/storage/schema-version.txt';
+  $schemaVersion=is_file($versionFile)?trim((string)file_get_contents($versionFile)):'';
+  if($schemaVersion!=='2026-11-modules'&&$schemaVersion!=='2026-12-website-studio'){
+   $sql=file_get_contents(__DIR__.'/database/upgrade-2026-11.sql');
+   foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
+  }
+  $websiteTable=$pdo->query("SHOW TABLES LIKE 'school_website_configs'")->fetchAll();
+  if(!$websiteTable){
+   $websiteSql=file_get_contents(__DIR__.'/database/upgrade-2026-12.sql');
+   foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$websiteSql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
+  }
   $userColumns=$pdo->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'")->fetchAll();if(!$userColumns)$pdo->exec("ALTER TABLE users ADD COLUMN two_factor_enabled TINYINT(1) NOT NULL DEFAULT 0 AFTER status");$verifiedColumn=$pdo->query("SHOW COLUMNS FROM users LIKE 'email_verified_at'")->fetchAll();if(!$verifiedColumn){$pdo->exec("ALTER TABLE users ADD COLUMN email_verified_at DATETIME NULL AFTER two_factor_enabled");$pdo->exec("UPDATE users SET email_verified_at=NOW() WHERE email_verified_at IS NULL");}
   file_put_contents(__DIR__.'/storage/schema-version.txt',"2026-11-modules\n",LOCK_EX);$done=true;$message='SchoolPilot modules upgraded. Delete upgrade.php from the server now.';
  }catch(Throwable $e){error_log($e->getMessage());$message=($config['app']['debug']??false)?$e->getMessage():'Upgrade failed. Check PHP and database logs.';}
