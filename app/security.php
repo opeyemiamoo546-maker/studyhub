@@ -51,6 +51,6 @@ function security_consume_code(PDO $pdo,int $userId,string $code,string $purpose
 /** Build a tenant-aware verification link for a school administrator. */
 function security_school_verification_link(array $config,array $school,string $token): string {
  $base=rtrim(trim((string)($config['app']['base_url']??'')),'/');
- if(!preg_match('~^https?://[^/]+~i',$base))throw new RuntimeException('Set app.base_url to the public SchoolPilot HTTPS address before sending email.');
+ if(!preg_match('~^https://[^/]+~i',$base))throw new RuntimeException('Set app.base_url to the public SchoolPilot HTTPS address before sending email.');
  return $base.'/index.php?school='.rawurlencode((string)$school['slug']).'&page=email_verify&token='.rawurlencode($token);
 }
