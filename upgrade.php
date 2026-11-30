@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $configFile=__DIR__.'/config/config.php';
-if(!is_file($configFile)){http_response_code(503);exit('Configure SchoolPilot first.');}
+if(!is_file($configFile)){http_response_code(503);exit('Configure ACEDRA first.');}
 $config=require $configFile;
 $lock=__DIR__.'/storage/installed.lock';
 if(!is_file($lock)){http_response_code(403);exit('Run the first-time installer before upgrading.');}
@@ -24,7 +24,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   }
   $userColumns=$pdo->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'")->fetchAll();if(!$userColumns)$pdo->exec("ALTER TABLE users ADD COLUMN two_factor_enabled TINYINT(1) NOT NULL DEFAULT 0 AFTER status");$verifiedColumn=$pdo->query("SHOW COLUMNS FROM users LIKE 'email_verified_at'")->fetchAll();if(!$verifiedColumn){$pdo->exec("ALTER TABLE users ADD COLUMN email_verified_at DATETIME NULL AFTER two_factor_enabled");$pdo->exec("UPDATE users SET email_verified_at=NOW() WHERE email_verified_at IS NULL");}
   if(!$pdo->query("SHOW COLUMNS FROM classes LIKE 'class_teacher_id'")->fetchColumn())$pdo->exec("ALTER TABLE classes ADD COLUMN class_teacher_id BIGINT UNSIGNED NULL AFTER capacity, ADD CONSTRAINT fk_class_teacher FOREIGN KEY(class_teacher_id) REFERENCES users(id) ON DELETE SET NULL");
-  foreach(['topic'=>"ALTER TABLE cbt_questions ADD COLUMN topic VARCHAR(160) NULL",'image_url'=>"ALTER TABLE cbt_questions ADD COLUMN image_url VARCHAR(1000) NULL",'source_year'=>"ALTER TABLE cbt_questions ADD COLUMN source_year SMALLINT UNSIGNED NULL",'source_label'=>"ALTER TABLE cbt_questions ADD COLUMN source_label VARCHAR(180) NULL",'source_url'=>"ALTER TABLE cbt_questions ADD COLUMN source_url VARCHAR(1000) NULL'] as $column=>$ddl){if(!$pdo->query("SHOW COLUMNS FROM cbt_questions LIKE ".$pdo->quote($column))->fetchColumn())$pdo->exec($ddl);}
+  foreach(['topic'=>"ALTER TABLE cbt_questions ADD COLUMN topic VARCHAR(160) NULL",'image_url'=>"ALTER TABLE cbt_questions ADD COLUMN image_url VARCHAR(1000) NULL",'source_year'=>"ALTER TABLE cbt_questions ADD COLUMN source_year SMALLINT UNSIGNED NULL",'source_label'=>"ALTER TABLE cbt_questions ADD COLUMN source_label VARCHAR(180) NULL",'source_url'=>"ALTER TABLE cbt_questions ADD COLUMN source_url VARCHAR(1000) NULL"]] as $column=>$ddl){if(!$pdo->query("SHOW COLUMNS FROM cbt_questions LIKE ".$pdo->quote($column))->fetchColumn())$pdo->exec($ddl);}
   if(!$pdo->query("SHOW TABLES LIKE 'cbt_attempt_questions'")->fetchColumn()){$cbtSql=file_get_contents(__DIR__.'/database/upgrade-2027-01.sql');foreach(preg_split('/;\\s*(?:\\r?\\n|$)/',$cbtSql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}}
   file_put_contents(__DIR__.'/storage/schema-version.txt',"2027-01-cbt-randomization\n",LOCK_EX);$done=true;$message='ACEDRA modules upgraded. Delete upgrade.php from the server now.';
  }catch(Throwable $e){error_log($e->getMessage());$message=($config['app']['debug']??false)?$e->getMessage():'Upgrade failed. Check PHP and database logs.';}
