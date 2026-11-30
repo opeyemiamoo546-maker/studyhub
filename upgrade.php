@@ -4,7 +4,11 @@ $configFile=__DIR__.'/config/config.php';
 if(!is_file($configFile)){http_response_code(503);exit('Configure ACEDRA first.');}
 $config=require $configFile;
 $lock=__DIR__.'/storage/installed.lock';
-if(!is_file($lock)){http_response_code(403);exit('Run the first-time installer before upgrading.');}
+if(!is_file($lock)){
+ try{$probe=new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['name'].';charset=utf8mb4',$config['db']['user'],$config['db']['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$existingSchema=(bool)$probe->query("SHOW TABLES LIKE 'schools'")->fetchColumn();}
+ catch(Throwable $e){$existingSchema=false;}
+ if(!$existingSchema){http_response_code(403);exit('No existing ACEDRA database was detected. Run the first-time installer only for a genuinely new database.');}
+}
 $message='';$done=false;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $expected=(string)($config['app']['setup_key']??'');$provided=(string)($_POST['setup_key']??'');
