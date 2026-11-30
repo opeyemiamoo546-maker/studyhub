@@ -140,4 +140,4 @@ document.querySelectorAll('[data-device]').forEach(button=>button.onclick=()=>{
 });
 form.addEventListener('submit',sync);render();
 })();
-\n
+
