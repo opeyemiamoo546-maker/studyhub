@@ -15,11 +15,12 @@ SchoolPilot is a PHP 8.2+ / MySQL multi-tenant school management platform. One h
 ### Platform owner
 - Create schools and their first school administrator.
 - Activate/suspend schools.
-- Add custom domains and verify ownership with DNS TXT records.
+- Add custom domains and verify ownership with DNS TXT or HTTP challenge when the domain serves this installation.
+- School Website Studio with five theme directions, multi-page website drafts, brand colours, editable page and section content, responsive preview and explicit publishing.
 - View platform-level school counts and onboarding.
 
 ### School administration
-- Dynamic school website name, motto, contact details, homepage content, brand colours and validated logo upload.
+- Dynamic school identity, motto, contact details, brand colours, validated logo upload and a multi-page public website managed through the School Website Studio.
 - Student registration, optional student portal login creation, classes and subjects.
 - Staff accounts for teachers, accountants and librarians.
 - Parent/guardian records and optional linked parent portal login.
@@ -69,8 +70,9 @@ The installer stops if it detects an existing schools table. Back up your databa
 1. Back up the complete database.
 2. Upload the new repository files without overwriting config/config.php.
 3. Confirm the new database/upgrade-2026-11.sql file is present.
-4. Open /upgrade.php and enter the private setup key.
-5. When it reports success, delete upgrade.php from the server. The upgrade adds login security tables and the optional two_factor_enabled user column as well as the previously documented modules.
+4. Upload the latest upgrade.php and database/upgrade-2026-12.sql alongside the updated application files.
+5. Open /upgrade.php and enter the private setup key. The version-aware upgrade preserves existing records and applies the new website configuration table.
+6. When it reports success, delete upgrade.php from the server. The upgrade adds login security tables and the optional two_factor_enabled user column as well as the previously documented modules.
 6. Configure Paystack keys privately in config/config.php and set the Paystack webhook URL to https://YOUR-PLATFORM-HOST/paystack-webhook.php.
 
 The upgrade script only creates the additional module tables. It does not delete or rewrite existing school records.
