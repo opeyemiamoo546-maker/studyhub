@@ -13,6 +13,8 @@ jobs:
         with:
           php-version: '8.2'
           extensions: pdo_mysql
+      - name: Check JavaScript syntax
+        run: node --check assets/js/platform.js
       - name: Lint every PHP file
         run: |
           find . -type f -name '*.php' -not -path './vendor/*' -print0 | while IFS= read -r -d '' file; do
