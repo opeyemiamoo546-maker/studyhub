@@ -34,6 +34,8 @@ if($page==='domain_http_challenge'){
  echo (string)$domainRow['verification_token'];exit;
 }
 $user=current_user();
+if(in_array($page,['practice','exam-room'],true)){require_once __DIR__.'/app/cbt-centre.php';acedra_cbt_centre();}
+
 function tenant_school(): array {global $pdo; $id=tenant_guard();$s=db_one($pdo,'SELECT * FROM schools WHERE id=? AND status=\'active\'',[$id]);if(!$s){http_response_code(404);exit('School unavailable.');}return $s;}
 if($page==='logout'){logout_user();go('login');}
 if($page==='login'&&$_SERVER['REQUEST_METHOD']==='POST'){
