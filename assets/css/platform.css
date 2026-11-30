@@ -278,3 +278,44 @@ body{background:var(--paper);color:var(--ink)}
 .cbt-jump{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
 .cbt-jump:hover,.cbt-jump:focus-visible{border-color:var(--sun);background:#eff9f5;outline:2px solid transparent}
 #cbtExamForm .question-card{scroll-margin-top:85px}
+
+
+/* ACEDRA 2027 global design system */
+:root{--navy:#0F2340;--sun:#F5B301;--paper:#F4F6F9;--ink:#1A1A1A;--muted:#6B7280;--line:#E5E7EB;--success:#16A34A;--warning:#F97316;--danger:#DC2626;--info:#2563EB;--school-navy:#0F2340;--school-accent:#F5B301;--shadow-soft:0 8px 28px rgba(15,35,64,.07);--serif:'Plus Jakarta Sans',sans-serif}
+html,body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--paper);color:var(--ink)}
+.sidebar{background:#0F2340;color:#fff;border-right:0}
+.brand-mark,.mock-logo{background:#F5B301;color:#0F2340;border-radius:11px;font-weight:900}
+.brand-copy b,.sidebar .brand-copy b{color:#fff}
+.sidebar .nav-link{color:#C7D0DD;border-radius:10px}
+.sidebar .nav-link:hover,.sidebar .nav-link.active{background:rgba(245,179,1,.13);color:#F5B301}
+.sidebar .nav-link.active .nav-indicator{background:#F5B301}
+.sidebar .nav-label{color:#8FA0B7}
+.topbar{background:#fff;border-bottom:1px solid #E5E7EB}
+.content{background:#F4F6F9}
+.page-head h1,.dashboard-welcome h1,.panel h2,.panel h3,.stat strong{color:#0F2340;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.035em}
+.page-head p,.dashboard-welcome p,.panel p,.stat small{color:#6B7280}
+.stat,.panel,.school-card,.auth-card{background:#fff;border:1px solid #E8EBF0;border-radius:16px;box-shadow:0 8px 24px rgba(15,35,64,.055)}
+.button{min-height:42px;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+.button.primary{background:#0F2340;border-color:#0F2340;color:#F5B301}
+.button.primary:hover{background:#18375F;border-color:#18375F;color:#FFD34A}
+.button.dark{background:#0F2340;border-color:#0F2340}
+.pill{background:#FFF5CF;color:#785600}
+.flash.success{background:#DCFCE7;color:#166534}
+.flash.error{background:#FEE2E2;color:#991B1B}
+.flash.info{background:#DBEAFE;color:#1D4ED8}
+.auth-body,.install-body,.school-auth-body{background:#0F2340;font-family:'Plus Jakarta Sans',sans-serif}
+.auth-brand,.auth-card .auth-brand{color:#0F2340;font-weight:900}
+.app-footer{color:#6B7280}
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+ .content{padding:18px 14px 92px}
+ .button{min-height:48px;border-radius:12px}
+ .mobile-bottom-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E7EB;box-shadow:0 -8px 24px rgba(15,35,64,.08)}
+ .mobile-bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;color:#6B7280;text-decoration:none;border-radius:9px}
+ .mobile-bottom-nav a span{font-size:19px;line-height:1.1}
+ .mobile-bottom-nav a small{font-size:9px;font-weight:700;white-space:nowrap}
+ .mobile-bottom-nav a.active{color:#0F2340;background:#FFF5CF}
+ .app-footer{padding-bottom:100px}
+}
+@media(max-width:360px){.mobile-bottom-nav a small{font-size:8px}.page-head h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
