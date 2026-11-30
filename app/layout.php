@@ -42,14 +42,14 @@ function render_header(string $title, ?array $school = null): void {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="<?=h($school['primary_color'] ?? '#173B36')?>">
+<meta name="theme-color" content="<?=h($school['primary_color'] ?? '#0F2340')?>">
 <title><?=h($title)?> · <?=h($brand)?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?=h(url('assets/css/platform.css?v=20261130-acedra'))?>">
 </head>
-<body class="app-shell role-<?=h($role)?> page-<?=h(preg_replace('/[^a-z0-9_-]/i','-',$page))?>" style="--school-navy:<?=h($school['primary_color'] ?? '#173B36')?>;--school-accent:<?=h($school['accent_color'] ?? '#2FA58F')?>">
+<body class="app-shell role-<?=h($role)?> page-<?=h(preg_replace('/[^a-z0-9_-]/i','-',$page))?>" style="--school-navy:<?=h($school['primary_color'] ?? '#173B36')?>;--school-accent:<?=h($school['accent_color'] ?? '#F5B301')?>">
 <div class="shell">
 <?php if ($user): ?>
 <aside class="sidebar" id="appSidebar">
@@ -93,8 +93,10 @@ function render_footer(): void {
     $platformBrand = (string)($GLOBALS['config']['app']['name'] ?? 'ACEDRA');
     ?></section>
 <?php if (current_user()): ?>
-<footer class="app-footer"><span>© <?=date('Y')?> <?=h($platformBrand)?></span><span>Thoughtful tools for better learning.</span></footer>
+<footer class="app-footer"><span>© <?=date('Y')?> <?=h($platformBrand)?></span><span>ACEDRA by Schmansym · Run Your School. Prepare For WAEC &amp; NECO.</span></footer>
 <?php endif; ?>
+<?php if ($user): $mobileLinks = $role === 'student' ? [['portal','Home'],['practice','Practice'],['exam-room','Exams'],['report','Results'],['fees','Fees']] : ($role === 'teacher' ? [['portal','Home'],['cbt','Exams'],['attendance','Attendance'],['assignments','Tasks'],['security','More']] : ($role === 'parent' ? [['portal','Home'],['report','Results'],['fees','Fees'],['notifications','Alerts'],['security','More']] : [['overview','Home'],['students','Students'],['cbt','Exams'],['fees','Fees'],['settings','More']])); ?>
+<nav class="mobile-bottom-nav" aria-label="Quick navigation"><?php foreach($mobileLinks as [$mobilePage,$mobileLabel]): ?><a href="<?=h(url('index.php?page='.$mobilePage))?>" class="<?= $page === $mobilePage ? 'active' : '' ?>"><span aria-hidden="true"><?= ['Home'=>'⌂','Practice'=>'✎','Exams'=>'▤','Results'=>'▥','Fees'=>'₦','Students'=>'♙','Attendance'=>'✓','Tasks'=>'▣','Alerts'=>'●','More'=>'•••'][$mobileLabel] ?? '•' ?></span><small><?=h($mobileLabel)?></small></a><?php endforeach; ?></nav><?php endif; ?>
 </main></div>
 <script src="<?=h(url('assets/js/platform.js?v=20261130-acedra'))?>"></script>
 </body></html><?php
