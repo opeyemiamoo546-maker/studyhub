@@ -14,23 +14,32 @@ function render_header(string $title, ?array $school = null): void {
     if ($role === 'super_admin') {
         $items = [
             'PLATFORM' => [['overview','Overview'],['schools','Schools'],['domains','Domains']],
-            'EXPERIENCE' => [['website_studio','School websites']],
             'ACCOUNT' => [['security','Account security']]
         ];
     } elseif ($role === 'school_admin') {
         $items = [
-            'SCHOOL MANAGEMENT' => [['overview','Overview'],['website_studio','Website studio'],['sessions','Academic sessions'],['admissions','Admissions']],
-            'PEOPLE & LEARNING' => [['students','Students'],['guardians','Parents & guardians'],['staff','Staff'],['classes','Classes & subjects'],['timetable','Timetable'],['attendance','Attendance'],['assignments','Assignments'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams'],['grades','Grade scale']],
+            'SCHOOL MANAGEMENT' => [['overview','Overview'],['sessions','Academic sessions'],['admissions','Admissions']],
+            'PEOPLE & LEARNING' => [['students','Students'],['guardians','Parents & guardians'],['staff','Staff'],['classes','Classes & subjects'],['timetable','Timetable'],['attendance','Attendance'],['assignments','Assignments'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams'],['exam-room','Live Exam Rooms'],['grades','Grade scale']],
             'OPERATIONS' => [['fees','Fees & payments'],['payroll','Payroll'],['library','Library'],['hostel','Hostel'],['inventory','Inventory'],['transport','Transport']],
             'COMMUNITY' => [['messages','Messages'],['notifications','Notifications'],['announcements','Announcements']],
-            'PREFERENCES' => [['settings','School website & settings'],['security','Account security']]
+            'PREFERENCES' => [['settings','School settings'],['security','Account security']]
         ];
+    } elseif ($role === 'vice_principal') {
+        $items = [
+            'SCHOOL OVERSIGHT' => [['overview','Overview'],['students','Students'],['staff','Staff'],['classes','Classes & subjects'],['attendance','Attendance'],['timetable','Timetable'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams']],
+            'COMMUNITY' => [['announcements','Announcements'],['notifications','Notifications'],['messages','Messages']],
+            'ACCOUNT' => [['security','Account security']]
+        ];
+    } elseif ($role === 'hostel_manager') {
+        $items = ['HOSTEL OPERATIONS' => [['portal','My portal'],['hostel','Hostel'],['students','Students']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'teacher') {
-        $items = ['MY WORKSPACE' => [['portal','My portal'],['timetable','Timetable'],['attendance','Take attendance'],['assignments','Assignments'],['cbt','CBT exams']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
+        $items = ['MY WORKSPACE' => [['portal','My portal'],['timetable','Timetable'],['attendance','Take attendance'],['assignments','Assignments'],['cbt','CBT exams'],['exam-room','Live Exam Rooms'],['practice','Practice Centre']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'student') {
-        $items = ['MY LEARNING' => [['portal','My portal'],['assignments','Assignments'],['cbt','CBT exams'],['timetable','Timetable'],['report','Report card']], 'SCHOOL LIFE' => [['fees','Fees'],['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
+        $items = ['MY LEARNING' => [['portal','My portal'],['assignments','Assignments'],['practice','Practice Centre'],['exam-room','Live Exam Room'],['cbt','CBT exams'],['timetable','Timetable'],['report','Report card']], 'SCHOOL LIFE' => [['fees','Fees'],['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'parent') {
         $items = ['FAMILY' => [['portal','My portal'],['report','Report cards'],['fees','Fees']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
+    } elseif ($role === 'accountant') {
+        $items = ['FINANCE' => [['portal','Finance overview'],['fees','Fees & payments'],['payroll','Payroll']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'librarian') {
         $items = ['LIBRARY' => [['portal','My portal'],['library','Library'],['inventory','Inventory']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } else {
@@ -42,14 +51,14 @@ function render_header(string $title, ?array $school = null): void {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="<?=h($school['primary_color'] ?? '#173B36')?>">
+<meta name="theme-color" content="<?=h($school['primary_color'] ?? '#0F2340')?>">
 <title><?=h($title)?> · <?=h($brand)?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?=h(url('assets/css/platform.css?v=20261130-acedra'))?>">
 </head>
-<body class="app-shell role-<?=h($role)?> page-<?=h(preg_replace('/[^a-z0-9_-]/i','-',$page))?>" style="--school-navy:<?=h($school['primary_color'] ?? '#173B36')?>;--school-accent:<?=h($school['accent_color'] ?? '#2FA58F')?>">
+<body class="app-shell role-<?=h($role)?> page-<?=h(preg_replace('/[^a-z0-9_-]/i','-',$page))?>" style="--school-navy:<?=h($school['primary_color'] ?? '#173B36')?>;--school-accent:<?=h($school['accent_color'] ?? '#F5B301')?>">
 <div class="shell">
 <?php if ($user): ?>
 <aside class="sidebar" id="appSidebar">
@@ -93,8 +102,10 @@ function render_footer(): void {
     $platformBrand = (string)($GLOBALS['config']['app']['name'] ?? 'ACEDRA');
     ?></section>
 <?php if (current_user()): ?>
-<footer class="app-footer"><span>© <?=date('Y')?> <?=h($platformBrand)?></span><span>Thoughtful tools for better learning.</span></footer>
+<footer class="app-footer"><span>© <?=date('Y')?> <?=h($platformBrand)?></span><span>ACEDRA by Schmansym · Run Your School. Prepare For WAEC &amp; NECO.</span></footer>
 <?php endif; ?>
+<?php if ($user): $mobileLinks = $role === 'student' ? [['portal','Home'],['practice','Practice'],['exam-room','Exams'],['report','Results'],['fees','Fees']] : ($role === 'teacher' ? [['portal','Home'],['cbt','Exams'],['attendance','Attendance'],['assignments','Tasks'],['security','More']] : ($role === 'parent' ? [['portal','Home'],['report','Results'],['fees','Fees'],['notifications','Alerts'],['security','More']] : ($role === 'vice_principal' ? [['overview','Home'],['students','Students'],['attendance','Attendance'],['cbt','Exams'],['settings','More']] : ($role === 'hostel_manager' ? [['portal','Home'],['hostel','Hostel'],['students','Students'],['notifications','Alerts'],['security','More']] : ($role === 'accountant' ? [['portal','Home'],['fees','Fees'],['payroll','Payroll'],['notifications','Alerts'],['security','More']] : [['overview','Home'],['students','Students'],['cbt','Exams'],['fees','Fees'],['settings','More']]))))); ?>
+<nav class="mobile-bottom-nav" aria-label="Quick navigation"><?php foreach($mobileLinks as [$mobilePage,$mobileLabel]): ?><a href="<?=h(url('index.php?page='.$mobilePage))?>" class="<?= $page === $mobilePage ? 'active' : '' ?>"><span aria-hidden="true"><?= ['Home'=>'⌂','Practice'=>'✎','Exams'=>'▤','Results'=>'▥','Fees'=>'₦','Students'=>'♙','Attendance'=>'✓','Tasks'=>'▣','Alerts'=>'●','More'=>'•••'][$mobileLabel] ?? '•' ?></span><small><?=h($mobileLabel)?></small></a><?php endforeach; ?></nav><?php endif; ?>
 </main></div>
 <script src="<?=h(url('assets/js/platform.js?v=20261130-acedra'))?>"></script>
 </body></html><?php

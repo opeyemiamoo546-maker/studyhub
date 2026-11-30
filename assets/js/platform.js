@@ -142,3 +142,55 @@ document.querySelectorAll('[data-device]').forEach(button=>button.onclick=()=>{
 form.addEventListener('submit',sync);render();
 })();
 
+
+
+/* ACEDRA practice session: server deadline, resilient autosave and local recovery. */
+const practiceForm=document.getElementById('practiceExamForm'),practiceTimer=document.getElementById('practiceTimer');
+if(practiceForm&&practiceTimer){
+ const sessionField=practiceForm.querySelector('input[name="session_id"]');
+ const sessionId=sessionField?sessionField.value:'0',storageKey='acedra-practice-'+sessionId;
+ let saving=false,finishing=false,saveQueue=Promise.resolve(),saveDelay=null;
+ const collect=()=>{const answers={};practiceForm.querySelectorAll('input[type=radio]:checked').forEach(input=>{const m=input.name.match(/^answers\[(\d+)\]$/);if(m)answers[m[1]]=input.value});return answers};
+ const restore=()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');Object.entries(saved).forEach(([id,value])=>{const input=practiceForm.querySelector('input[name="answers['+id+']"][value="'+value+'"]');if(input)input.checked=true})}catch(e){}};
+ const save=()=>{if(saving||finishing)return saveQueue;const answers=collect();try{localStorage.setItem(storageKey,JSON.stringify(answers))}catch(e){}const data=new FormData(practiceForm);data.set('action','practice_save');saving=true;saveQueue=saveQueue.then(()=>fetch(location.href,{method:'POST',body:data,credentials:'same-origin'})).then(r=>{if(!r.ok)throw new Error('offline')}).catch(()=>{const status=document.getElementById('practiceSaveStatus');if(status)status.textContent='Offline - Saved Locally';}).finally(()=>{saving=false});return saveQueue};
+ restore();
+ practiceForm.addEventListener('change',e=>{if(e.target.matches('input[type=radio]')){const status=document.getElementById('practiceSaveStatus');if(status)status.textContent='Saving answers…';clearTimeout(saveDelay);saveDelay=setTimeout(()=>save().then(()=>{if(status)status.textContent=navigator.onLine?'All answers saved':'Offline - Saved Locally'}),180)}});
+ window.addEventListener('online',()=>save());
+ const deadline=Number(practiceTimer.dataset.deadline||0)*1000;
+ const tick=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));practiceTimer.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining';if(left>0){setTimeout(tick,1000);return}if(!finishing){clearTimeout(saveDelay);save();finishing=true;practiceTimer.textContent='Time is up — submitting saved answers';saveQueue.finally(()=>practiceForm.requestSubmit())}};
+ practiceForm.addEventListener('submit',()=>{finishing=true;try{localStorage.removeItem(storageKey)}catch(e){}});
+ const status=document.createElement('p');status.id='practiceSaveStatus';status.className='muted';status.textContent='Answers save automatically';practiceForm.prepend(status);
+ tick();
+}
+
+
+/* Exact-eight subject selection guard for ACEDRA Practice Centre. */
+const practiceSubjectForm=document.getElementById('practiceSubjectForm');
+if(practiceSubjectForm){
+ const boxes=[...practiceSubjectForm.querySelectorAll('input[name="subject_ids[]"]')],counter=document.getElementById('practiceSubjectCount'),start=document.getElementById('practiceStartButton');
+ const update=()=>{const count=boxes.filter(box=>box.checked).length;if(counter)counter.textContent=count+'/8 selected';if(start)start.disabled=count!==8;if(counter){counter.classList.toggle('pill',true);counter.setAttribute('aria-live','polite');counter.title=count>8?'Select no more than eight subjects':''}};
+ boxes.forEach(box=>box.addEventListener('change',update));update();
+ practiceSubjectForm.addEventListener('submit',event=>{const count=boxes.filter(box=>box.checked).length;if(count!==8){event.preventDefault();if(counter)counter.textContent='Please select exactly 8 subjects ('+count+'/8)'}});
+}
+
+
+/* Offline answer cache for live examination rooms. Server remains authoritative for deadlines. */
+const roomForm=document.getElementById('roomExamForm');
+if(roomForm){
+ const memberField=roomForm.querySelector('input[name="member_id"]'),memberId=memberField?memberField.value:'0',roomKey='acedra-live-room-'+memberId;
+ let syncBusy=false;
+ const getAnswers=()=>{const answers={};roomForm.querySelectorAll('input[type=radio]:checked').forEach(input=>{const m=input.name.match(/^answers\[(\d+)\]$/);if(m)answers[m[1]]=input.value});return answers};
+ const cacheAnswers=()=>{try{localStorage.setItem(roomKey,JSON.stringify(getAnswers()))}catch(e){}};
+ const restoreAnswers=()=>{try{const saved=JSON.parse(localStorage.getItem(roomKey)||'{}');Object.entries(saved).forEach(([id,value])=>{const input=roomForm.querySelector('input[name="answers['+id+']"][value="'+value+'"]');if(input)input.checked=true})}catch(e){}};
+ const status=document.createElement('p');status.id='roomOfflineStatus';status.className='muted';status.textContent=navigator.onLine?'Answers save automatically':'Offline - Saved Locally';roomForm.prepend(status);
+ const sync=()=>{if(!navigator.onLine||syncBusy)return;cacheAnswers();syncBusy=true;const data=new FormData(roomForm);data.set('action','room_save');fetch(location.href,{method:'POST',body:data,credentials:'same-origin'}).then(response=>{if(!response.ok)throw new Error('sync failed');status.textContent='All answers saved'}).catch(()=>{status.textContent='Offline - Saved Locally'}).finally(()=>{syncBusy=false})};
+ restoreAnswers();
+ roomForm.addEventListener('change',event=>{if(event.target.matches('input[type=radio]')){cacheAnswers();status.textContent=navigator.onLine?'Saving answers…':'Offline - Saved Locally';if(navigator.onLine)sync()}});
+ window.addEventListener('online',sync);
+ window.addEventListener('offline',()=>{status.textContent='Offline - Saved Locally'});
+ roomForm.addEventListener('submit',()=>{cacheAnswers();try{localStorage.removeItem(roomKey)}catch(e){}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cacheAnswers()});
+}
+
+
+document.querySelectorAll('[data-copy-code]').forEach(button=>button.addEventListener('click',async()=>{const code=button.dataset.copyCode||'';try{await navigator.clipboard.writeText(code);button.textContent='Copied';}catch(e){button.textContent=code;}}));
