@@ -4,12 +4,12 @@ declare(strict_types=1);
 return [
  'db'=>['host'=>'localhost','name'=>'schoolpilot','user'=>'root','pass'=>'','charset'=>'utf8mb4'],
  'app'=>[
-  'name'=>'SchoolPilot','base_url'=>'http://localhost/studyhub','platform_domain'=>'schoolpilot.example.com',
+  'name'=>'Your Brand Name','base_url'=>'http://localhost/studyhub','platform_domain'=>'schoolpilot.example.com',
   'setup_key'=>'REPLACE-WITH-A-LONG-RANDOM-ONE-TIME-SETUP-KEY',
   'timezone'=>'Africa/Lagos','session_name'=>'SCHOOLPILOTSESSID','debug'=>false
  ],
  'mail'=>[
-  'from_address'=>'no-reply@example.com','from_name'=>'SchoolPilot',
+  'from_address'=>'no-reply@example.com','from_name'=>'Your Brand Name',
   // Configure with your transactional email provider. Keep credentials private.
   'smtp_host'=>'',          // e.g. smtp-relay.brevo.com
   'smtp_port'=>587,         // InfinityFree: 587 STARTTLS only
