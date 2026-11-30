@@ -47,3 +47,10 @@ function security_consume_code(PDO $pdo,int $userId,string $code,string $purpose
  if(!$row)return false;
  $consume=$pdo->prepare('UPDATE user_security_tokens SET used_at=NOW() WHERE id=? AND used_at IS NULL AND expires_at>NOW()');$consume->execute([$row['id']]);return $consume->rowCount()===1;
 }
+
+/** Build a tenant-aware verification link for a school administrator. */
+function security_school_verification_link(array $config,array $school,string $token): string {
+ $base=rtrim(trim((string)($config['app']['base_url']??'')),'/');
+ if(!preg_match('~^https://[^/]+~i',$base))throw new RuntimeException('Set app.base_url to the public SchoolPilot HTTPS address before sending email.');
+ return $base.'/index.php?school='.rawurlencode((string)$school['slug']).'&page=email_verify&token='.rawurlencode($token);
+}
