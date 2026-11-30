@@ -367,6 +367,10 @@ if($page==='website_studio'&&$u['role']==='super_admin'){
  if($selectedWebsiteSchool){render_header('Website Studio · '.$selectedWebsiteSchool['name'],$selectedWebsiteSchool);sp_website_studio($pdo,$selectedWebsiteSchool);}
  render_header('School Website Studio');?><div class="page-head"><div><div class="eyebrow">PLATFORM CREATIVE STUDIO</div><h1>School websites</h1><p>Choose a school to preview, edit and publish its public website.</p></div></div><div class="grid school-grid"><?php foreach(db_all($pdo,'SELECT id,name,slug,school_type FROM schools WHERE status=\'active\' ORDER BY name') as $websiteSchool):?><article class="school-card"><span class="pill green"><?=h($websiteSchool['school_type'])?></span><h3><?=h($websiteSchool['name'])?></h3><p><?=h($websiteSchool['slug'])?></p><a class="button small" href="<?=h(url('index.php?page=website_studio&school_id='.$websiteSchool['id']))?>">Open Website Studio ↗</a></article><?php endforeach;?></div><?php render_footer();exit;
 }
+if($page==='super_dashboard'&&$u['role']==='super_admin'){
+ $GLOBALS['acedra_super_notice_count']=(int)$pdo->query("SELECT (SELECT COUNT(*) FROM school_domains WHERE verified_at IS NULL)+(SELECT COUNT(*) FROM schools WHERE status='pending')")->fetchColumn();
+ $GLOBALS['acedra_super_notices']=db_all($pdo,"SELECT CONCAT('Domain pending: ',d.domain) title,CONCAT(s.name,' needs domain verification') body FROM school_domains d JOIN schools s ON s.id=d.school_id WHERE d.verified_at IS NULL ORDER BY d.created_at DESC LIMIT 3");
+}
 render_header(ucwords(str_replace('_',' ',$page)),$school);
 if($page==='website_studio'&&$u['role']==='school_admin'){sp_website_studio($pdo,$school);}
 
