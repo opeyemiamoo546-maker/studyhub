@@ -10,6 +10,9 @@ function resolve_tenant(PDO $pdo,array $config): ?array {
   $sub=substr($host,0,-strlen('.'.$platform));
   if($sub!=='' && !str_contains($sub,'.')) return db_one($pdo,'SELECT * FROM schools WHERE slug=? AND status=\'active\' LIMIT 1',[$sub]);
  }
+ // Resolve the /s/{slug} fallback used when wildcard subdomains are unavailable.
+ $requestPath=parse_url((string)($_SERVER['REQUEST_URI']??'/'),PHP_URL_PATH) ?: '/';
+ if(preg_match('#^/s/([a-z0-9-]{2,100})/?$#i',$requestPath,$pathMatch)){$_GET['school']=strtolower($pathMatch[1]);}
  $slug=trim((string)($_GET['school']??''));
  if($slug!=='' && preg_match('/^[a-z0-9-]{2,100}$/',$slug)) return db_one($pdo,'SELECT * FROM schools WHERE slug=? AND status=\'active\' LIMIT 1',[$slug]);
  return null;
