@@ -12,7 +12,7 @@ return [
   'from_address'=>'no-reply@example.com','from_name'=>'SchoolPilot',
   // Configure with your transactional email provider. Keep credentials private.
   'smtp_host'=>'',          // e.g. smtp-relay.brevo.com
-  'smtp_port'=>587,         // 587 STARTTLS or 465 implicit SSL
+  'smtp_port'=>587,         // InfinityFree: 587 STARTTLS only
   'smtp_encryption'=>'tls', // tls, ssl, or none
   'smtp_username'=>'',
   'smtp_password'=>''
