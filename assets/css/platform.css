@@ -273,3 +273,8 @@ body{background:var(--paper);color:var(--ink)}
 #cbtExamForm .radio-line:has(input:checked){border-color:#2fa58f;background:#f1faf7}
 #cbtExamForm .radio-line input{margin-top:4px;accent-color:#2fa58f}
 @media(max-width:640px){#cbtExamForm .question-card{padding:14px}.cbt-question-image{max-height:220px}}
+
+.cbt-question-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 18px}
+.cbt-jump{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+.cbt-jump:hover,.cbt-jump:focus-visible{border-color:var(--sun);background:#eff9f5;outline:2px solid transparent}
+#cbtExamForm .question-card{scroll-margin-top:85px}
