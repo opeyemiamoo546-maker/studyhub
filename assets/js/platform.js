@@ -157,7 +157,7 @@ if(practiceForm&&practiceTimer){
  practiceForm.addEventListener('change',e=>{if(e.target.matches('input[type=radio]')){const status=document.getElementById('practiceSaveStatus');if(status)status.textContent='Saving answers…';clearTimeout(saveDelay);saveDelay=setTimeout(()=>save().then(()=>{if(status)status.textContent=navigator.onLine?'All answers saved':'Offline - Saved Locally'}),180)});
  window.addEventListener('online',()=>save());
  const deadline=Number(practiceTimer.dataset.deadline||0)*1000;
- const tick=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));practiceTimer.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining';if(left>0){setTimeout(tick,1000);return}if(!finishing){finishing=true;practiceTimer.textContent='Time is up — submitting saved answers';saveQueue.finally(()=>practiceForm.requestSubmit())}};
+ const tick=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));practiceTimer.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining';if(left>0){setTimeout(tick,1000);return}if(!finishing){clearTimeout(saveDelay);save();finishing=true;practiceTimer.textContent='Time is up — submitting saved answers';saveQueue.finally(()=>practiceForm.requestSubmit())}};
  practiceForm.addEventListener('submit',()=>{finishing=true;try{localStorage.removeItem(storageKey)}catch(e){}});
  const status=document.createElement('p');status.id='practiceSaveStatus';status.className='muted';status.textContent='Answers save automatically';practiceForm.prepend(status);
  tick();
