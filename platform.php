@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/app/bootstrap.php';require __DIR__.'/app/layout.php';require __DIR__.'/app/website.php';
+require __DIR__.'/app/bootstrap.php';require __DIR__.'/app/layout.php';require __DIR__.'/app/website.php';require __DIR__.'/app/onboarding.php';
 $page=(string)($_GET['page']??'home');
 $appName=trim((string)($config['app']['name']??'Your Brand Name'))?:'Your Brand Name';
 function go(string $p): never {redirect(url('index.php?page='.$p));}
@@ -34,6 +34,12 @@ if($page==='domain_http_challenge'){
  echo (string)$domainRow['verification_token'];exit;
 }
 $user=current_user();
+if($page==='register'){
+ if($user)go($user['role']==='super_admin'||$user['role']==='school_admin'?'overview':'portal');
+ if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='school_register')acedra_register_school($pdo,$config,$appName);
+ if($tenant){http_response_code(404);exit('School registration is available from the ACEDRA platform homepage.');}
+ acedra_render_registration($appName);
+}
 if(in_array($page,['practice','exam-room'],true)){require_once __DIR__.'/app/cbt-centre.php';acedra_cbt_centre();}
 
 function tenant_school(): array {global $pdo; $id=tenant_guard();$s=db_one($pdo,'SELECT * FROM schools WHERE id=? AND status=\'active\'',[$id]);if(!$s){http_response_code(404);exit('School unavailable.');}return $s;}
@@ -43,7 +49,7 @@ if($page==='login'&&$_SERVER['REQUEST_METHOD']==='POST'){
  if(isset($_SESSION['_2fa_user'])){
   $pending=(int)$_SESSION['_2fa_user'];$_SESSION['_2fa_tries']=(int)($_SESSION['_2fa_tries']??0)+1;$expires=(int)($_SESSION['_2fa_expires']??0);$code=trim((string)($_POST['otp_code']??''));
   $account=db_one($pdo,'SELECT * FROM users WHERE id=? AND status=\'active\' AND ((school_id IS NULL AND ? IS NULL) OR school_id=?)',[$pending,$schoolId,$schoolId]);
-  if($_SESSION['_2fa_tries']<=5&&$account&&$expires>=time()&&security_consume_code($pdo,$pending,$code)){unset($_SESSION['_2fa_user'],$_SESSION['_2fa_expires'],$_SESSION['_2fa_tries']);login_user($account);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$account['email'],$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$account['id']]);audit($pdo,$account['school_id']===null?null:(int)$account['school_id'],(int)$account['id'],'login_2fa');go('overview');}
+  if($_SESSION['_2fa_tries']<=5&&$account&&$expires>=time()&&security_consume_code($pdo,$pending,$code)){unset($_SESSION['_2fa_user'],$_SESSION['_2fa_expires'],$_SESSION['_2fa_tries']);login_user($account);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$account['email'],$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$account['id']]);audit($pdo,$account['school_id']===null?null:(int)$account['school_id'],(int)$account['id'],'login_2fa');go($account['role']==='super_admin'||$account['role']==='school_admin'?'overview':'portal');}
   flash('error','The verification code is invalid or expired. Sign in again to request a new code.');unset($_SESSION['_2fa_user'],$_SESSION['_2fa_expires'],$_SESSION['_2fa_tries']);go('login');
  }
  $email=strtolower(trim((string)($_POST['email']??'')));$pass=(string)($_POST['password']??'');
@@ -54,7 +60,7 @@ if($page==='login'&&$_SERVER['REQUEST_METHOD']==='POST'){
  if($a&&password_verify($pass,$a['password_hash'])&&($a['role']==='super_admin'||(int)$a['school_id']===(int)($tenant['id']??0))){
   if(empty($a['email_verified_at'])){$token=security_issue_token($pdo,(int)$a['id'],$a['school_id']===null?null:(int)$a['school_id'],'email_verify',86400);$link=url('index.php?page=email_verify&token='.$token);if(!security_send_mail($config,$a['email'],'Verify your '.$appName.' email',"Verify your email address within 24 hours by opening this link:\n\n".$link."\n\nIf you did not request this, contact your school administrator.")){flash('error','Your email is not verified. The verification email could not be sent. Ask your platform administrator to configure SMTP in config/config.php and resend the verification link.');go('login');}flash('success','Please check your email for a verification link before signing in.');go('login');}
   if(!empty($a['two_factor_enabled'])){$code=security_issue_code($pdo,(int)$a['id'],$a['school_id']===null?null:(int)$a['school_id']);$sent=security_send_mail($config,$a['email'],'Your '.$appName.' sign-in code',"Your sign-in verification code is: ".$code."\n\nIt expires in 10 minutes. If you did not request this, secure your account.");if(!$sent){flash('error','We could not send your verification code. Contact your platform administrator to check outbound email settings.');go('login');}$_SESSION['_2fa_user']=(int)$a['id'];$_SESSION['_2fa_expires']=time()+600;go('login');}
-  login_user($a);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$email,$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$a['id']]);audit($pdo,$a['school_id']===null?null:(int)$a['school_id'],(int)$a['id'],'login');go('overview');
+  login_user($a);$pdo->prepare('DELETE FROM login_attempts WHERE email=? AND ip_address=?')->execute([$email,$ip]);$pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$a['id']]);audit($pdo,$a['school_id']===null?null:(int)$a['school_id'],(int)$a['id'],'login');go($a['role']==='super_admin'||$a['role']==='school_admin'?'overview':'portal');
  }
  $pdo->prepare('INSERT INTO login_attempts(school_id,email,ip_address,attempted_at) VALUES(?,?,?,NOW())')->execute([$schoolId,$email,$ip]);flash('error','Email or password is incorrect, or this account does not belong to this school.');go('login');
 }
