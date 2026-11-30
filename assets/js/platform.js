@@ -70,7 +70,7 @@ function renderPreview(){
  const heroImage=validImage(p.hero_image);
  $('#studioHero').style.setProperty('--preview-image',heroImage?'linear-gradient(90deg,#18223be0,#18223b60),url("'+heroImage.replace(/["\\]/g,'')+'")':'linear-gradient(120deg,#33445a,#9b8b78)');
  $('#studioHero').style.setProperty('--studio-accent',data.accent);
- canvas.className='studio-canvas '+(data.theme?'theme-'+data.theme:'');
+ ['heritage','modern','minimal','vibrant','prestige'].forEach(theme=>canvas.classList.toggle('theme-'+theme,theme===data.theme));
  const nav=$('#studioPreviewNavLinks');
  if(nav)nav.innerHTML=data.pages.map((page,i)=>'<span class="'+(i===pageIndex?'active':'')+'">'+esc(page.label)+'</span>').join('');
  $('#studioPreviewSections').innerHTML=(p.sections||[]).map(section=>{
