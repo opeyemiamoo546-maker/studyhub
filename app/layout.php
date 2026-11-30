@@ -14,16 +14,15 @@ function render_header(string $title, ?array $school = null): void {
     if ($role === 'super_admin') {
         $items = [
             'PLATFORM' => [['overview','Overview'],['schools','Schools'],['domains','Domains']],
-            'EXPERIENCE' => [['website_studio','School websites']],
             'ACCOUNT' => [['security','Account security']]
         ];
     } elseif ($role === 'school_admin') {
         $items = [
-            'SCHOOL MANAGEMENT' => [['overview','Overview'],['website_studio','Website studio'],['sessions','Academic sessions'],['admissions','Admissions']],
+            'SCHOOL MANAGEMENT' => [['overview','Overview'],['sessions','Academic sessions'],['admissions','Admissions']],
             'PEOPLE & LEARNING' => [['students','Students'],['guardians','Parents & guardians'],['staff','Staff'],['classes','Classes & subjects'],['timetable','Timetable'],['attendance','Attendance'],['assignments','Assignments'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams'],['grades','Grade scale']],
             'OPERATIONS' => [['fees','Fees & payments'],['payroll','Payroll'],['library','Library'],['hostel','Hostel'],['inventory','Inventory'],['transport','Transport']],
             'COMMUNITY' => [['messages','Messages'],['notifications','Notifications'],['announcements','Announcements']],
-            'PREFERENCES' => [['settings','School website & settings'],['security','Account security']]
+            'PREFERENCES' => [['settings','School settings'],['security','Account security']]
         ];
     } elseif ($role === 'teacher') {
         $items = ['MY WORKSPACE' => [['portal','My portal'],['timetable','Timetable'],['attendance','Take attendance'],['assignments','Assignments'],['cbt','CBT exams']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
