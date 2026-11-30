@@ -24,12 +24,22 @@ function render_header(string $title, ?array $school = null): void {
             'COMMUNITY' => [['messages','Messages'],['notifications','Notifications'],['announcements','Announcements']],
             'PREFERENCES' => [['settings','School settings'],['security','Account security']]
         ];
+    } elseif ($role === 'vice_principal') {
+        $items = [
+            'SCHOOL OVERSIGHT' => [['overview','Overview'],['students','Students'],['staff','Staff'],['classes','Classes & subjects'],['attendance','Attendance'],['timetable','Timetable'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams']],
+            'COMMUNITY' => [['announcements','Announcements'],['notifications','Notifications'],['messages','Messages']],
+            'ACCOUNT' => [['security','Account security']]
+        ];
+    } elseif ($role === 'hostel_manager') {
+        $items = ['HOSTEL OPERATIONS' => [['portal','My portal'],['hostel','Hostel'],['students','Students']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'teacher') {
         $items = ['MY WORKSPACE' => [['portal','My portal'],['timetable','Timetable'],['attendance','Take attendance'],['assignments','Assignments'],['cbt','CBT exams'],['exam-room','Live Exam Rooms'],['practice','Practice Centre']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'student') {
         $items = ['MY LEARNING' => [['portal','My portal'],['assignments','Assignments'],['practice','Practice Centre'],['exam-room','Live Exam Room'],['cbt','CBT exams'],['timetable','Timetable'],['report','Report card']], 'SCHOOL LIFE' => [['fees','Fees'],['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'parent') {
         $items = ['FAMILY' => [['portal','My portal'],['report','Report cards'],['fees','Fees']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
+    } elseif ($role === 'accountant') {
+        $items = ['FINANCE' => [['portal','Finance overview'],['fees','Fees & payments'],['payroll','Payroll']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'librarian') {
         $items = ['LIBRARY' => [['portal','My portal'],['library','Library'],['inventory','Inventory']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } else {
