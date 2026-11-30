@@ -26,7 +26,7 @@ function render_header(string $title, ?array $school = null): void {
             'PREFERENCES' => [['settings','School website & settings'],['security','Account security']]
         ];
     } elseif ($role === 'teacher') {
-        $items = ['MY WORKSPACE' => [['portal','My portal'],['timetable','Timetable'],['assignments','Assignments'],['cbt','CBT exams']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
+        $items = ['MY WORKSPACE' => [['portal','My portal'],['timetable','Timetable'],['attendance','Take attendance'],['assignments','Assignments'],['cbt','CBT exams']], 'COMMUNITY' => [['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'student') {
         $items = ['MY LEARNING' => [['portal','My portal'],['assignments','Assignments'],['cbt','CBT exams'],['timetable','Timetable'],['report','Report card']], 'SCHOOL LIFE' => [['fees','Fees'],['notifications','Notifications'],['messages','Messages']], 'ACCOUNT' => [['security','Account security']]];
     } elseif ($role === 'parent') {
