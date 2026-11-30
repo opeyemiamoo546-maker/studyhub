@@ -19,14 +19,14 @@ function render_header(string $title, ?array $school = null): void {
     } elseif ($role === 'school_admin') {
         $items = [
             'SCHOOL MANAGEMENT' => [['overview','Overview'],['sessions','Academic sessions'],['admissions','Admissions']],
-            'PEOPLE & LEARNING' => [['students','Students'],['guardians','Parents & guardians'],['staff','Staff'],['classes','Classes & subjects'],['timetable','Timetable'],['attendance','Attendance'],['assignments','Assignments'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams'],['exam-room','Live Exam Rooms'],['grades','Grade scale']],
+            'PEOPLE & LEARNING' => [['students','Students'],['student_transfers','Student transfers'],['guardians','Parents & guardians'],['staff','Staff'],['classes','Classes & subjects'],['timetable','Timetable'],['attendance','Attendance'],['assignments','Assignments'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams'],['exam-room','Live Exam Rooms'],['grades','Grade scale']],
             'OPERATIONS' => [['fees','Fees & payments'],['payroll','Payroll'],['library','Library'],['hostel','Hostel'],['inventory','Inventory'],['transport','Transport']],
             'COMMUNITY' => [['messages','Messages'],['notifications','Notifications'],['announcements','Announcements']],
             'PREFERENCES' => [['settings','School settings'],['security','Account security']]
         ];
     } elseif ($role === 'vice_principal') {
         $items = [
-            'SCHOOL OVERSIGHT' => [['overview','Overview'],['students','Students'],['staff','Staff'],['classes','Classes & subjects'],['attendance','Attendance'],['timetable','Timetable'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams']],
+            'SCHOOL OVERSIGHT' => [['overview','Overview'],['students','Students'],['student_transfers','Student transfers'],['staff','Staff'],['classes','Classes & subjects'],['attendance','Attendance'],['timetable','Timetable'],['results','Examinations & results'],['report','Report cards'],['cbt','CBT exams']],
             'COMMUNITY' => [['announcements','Announcements'],['notifications','Notifications'],['messages','Messages']],
             'ACCOUNT' => [['security','Account security']]
         ];
