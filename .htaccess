@@ -1,6 +1,8 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
  RewriteEngine On
+ # ACEDRA teacher dashboard
+ RewriteRule ^teacher/dashboard/?$ index.php?page=teacher_dashboard [QSA,L,NC]
  # ACEDRA Super Admin dashboard
  RewriteRule ^super/dashboard/?$ index.php?page=super_dashboard [QSA,L,NC]
  # ACEDRA fallback school URL: /s/{slug}
